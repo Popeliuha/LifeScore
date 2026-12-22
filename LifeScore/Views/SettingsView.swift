@@ -176,7 +176,7 @@ struct SettingsView: View {
                         .font(.headline)
                         .foregroundStyle(Color.lifeGreen)
                     Text("LifeScore ніколи не стане платним і в ньому ніколи не буде реклами. Користуйся хоч усе життя.")
-                    Text("Єдине, за що я плачу, це 99 $ на рік, щоб апка жила в App Store. Тож якщо захочеш мене підтримати, пиши в Telegram, скину реквізити\u{00A0}😇")
+                    Text("Єдине, за що я плачу, це 99 $ на рік, щоб апка жила в App Store. Є ідея, баг чи просто «дякую»? Пиши в Telegram\u{00A0}😇")
                         .foregroundStyle(.secondary)
                 }
                 .font(.subheadline)

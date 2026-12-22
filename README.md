@@ -69,4 +69,4 @@ xcodebuild -project LifeScore.xcodeproj -scheme LifeScore -sdk iphoneos -destina
 
 Публікація покроково, тексти для сторінки й скріншоти: [docs/AppStore.md](docs/AppStore.md).
 Політика приватності: [docs/privacy.md](docs/privacy.md).
-Скріншоти для App Store (6,9", 1320×2868): [docs/screenshots/](docs/screenshots/).
+Скріншоти для App Store (6,3", 1206×2622): [docs/screenshots/1206x2622/](docs/screenshots/1206x2622/).

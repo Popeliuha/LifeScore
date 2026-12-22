@@ -28,8 +28,8 @@
 `MARKETING_VERSION` +1 (1.0 → 1.1), `CURRENT_PROJECT_VERSION` +1, `xcodegen generate`, Archive → Upload,
 у App Store Connect «+ Version». Перед зміною моделей даних — правила в `LifeScore/Models/Schema.swift`.
 
-## Скріншоти (iPhone 6,9", 1320×2868)
-Лежать у `docs/screenshots/`. Знято в симуляторі iPhone 17 Pro Max з демо-даними (`-demo showcase`):
+## Скріншоти (iPhone 6,3", 1206×2622)
+Для App Store Connect — JPEG без прозорості в `docs/screenshots/1206x2622/` (слот «iPhone with Dynamic Island, medium display», 6,1"/6,3"). PNG 1320×2868 у `docs/screenshots/` — оригінали. Знято в симуляторі iPhone 17 Pro Max з демо-даними (`-demo showcase`):
 1. Профіль — лайфскор, HP, вага, характеристики
 2. Чекліст — тиждень
 3. Статистика звички за місяць
@@ -44,7 +44,6 @@
 ## Тексти для сторінки в App Store
 
 **Назва (до 30 символів):** LifeScore
-Якщо зайнята: «LifeScore: трекер звичок».
 
 **Підзаголовок (до 30):** Життя — RPG, а ти в ній герой
 
@@ -88,8 +87,7 @@ LifeScore ніколи не стане платним і в ньому ніко�
 **Copyright:** 2026 <твоє ім'я та прізвище>
 
 ## Що може зачепити рецензію
-- Рядок про підтримку через Telegram і реквізити в Налаштуваннях. Пряму підтримку розробника
-  поза In-App Purchase Apple може не пропустити (правило 3.1.1 / 3.2.1(vii)). Якщо відхилять —
-  прибрати реквізити (залишити лише «пиши в Telegram») або зробити «чайові» через In-App Purchase.
+- Реквізити з Налаштувань прибрано (збірка 1.0 (2)): лишилось «пиши в Telegram» без грошей,
+  щоб не порушувати правило 3.1.1 про оплату поза In-App Purchase.
 - Примітка для рецензента (App Review Information → Notes), щоб не шукали акаунт:
   «No login required. All data is stored on device. Tap a circle in Checklist to mark a habit, long-press to enter a count.»
