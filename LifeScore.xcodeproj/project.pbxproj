@@ -170,7 +170,7 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					2C5FB0686C94694E51D8BC89 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = 2NMM74GSV6;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -248,7 +248,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 2NMM74GSV6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LifeScore;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -261,7 +261,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.popeliuhaqa.lifescore;
+				PRODUCT_BUNDLE_IDENTIFIER = com.popeliuha.lifescore;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -276,7 +276,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 2NMM74GSV6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LifeScore;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -289,7 +289,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.popeliuhaqa.lifescore;
+				PRODUCT_BUNDLE_IDENTIFIER = com.popeliuha.lifescore;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

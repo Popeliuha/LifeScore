@@ -1,7 +1,7 @@
 name: LifeScore
 options:
   developmentLanguage: uk
-  bundleIdPrefix: com.popeliuhaqa
+  bundleIdPrefix: com.popeliuha
   deploymentTarget:
     iOS: "17.0"
 targets:
@@ -12,10 +12,9 @@ targets:
       - path: LifeScore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.popeliuhaqa.lifescore
-        # Paste your Team ID from developer.apple.com → Membership here
-        # (Xcode's Signing tab is overwritten by `xcodegen generate`).
-        DEVELOPMENT_TEAM: ""
+        PRODUCT_BUNDLE_IDENTIFIER: com.popeliuha.lifescore
+        # Apple Developer Team ID (developer.apple.com → Membership)
+        DEVELOPMENT_TEAM: 2NMM74GSV6
         CODE_SIGN_STYLE: Automatic
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
         TARGETED_DEVICE_FAMILY: "1"

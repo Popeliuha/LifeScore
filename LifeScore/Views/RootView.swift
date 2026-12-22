@@ -30,7 +30,7 @@ struct RootView: View {
 }
 
 /// Opens a given screen at launch, for screenshots without tapping:
-/// `xcrun simctl launch <device> com.popeliuhaqa.lifescore -screen checklist`
+/// `xcrun simctl launch <device> com.popeliuha.lifescore -screen checklist`
 /// (or `checklist-bottom`, `habits`, `stats`, `settings`).
 /// Debug builds only; a normal launch is unaffected.
 enum DebugLaunch {

@@ -1,7 +1,7 @@
 # LifeScore: публікація в App Store
 
 ## Що вже налаштовано в проєкті
-- Bundle ID: `com.popeliuhaqa.lifescore` (`project.yml`).
+- Bundle ID: `com.popeliuha.lifescore` (`project.yml`).
 - Версія 1.0, збірка 1 (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` у `project.yml`).
 - Іконка 1024×1024 без прозорості.
 - `PrivacyInfo.xcprivacy`: без стеження, без збору даних, UserDefaults з причиною CA92.1.
@@ -11,10 +11,10 @@
 
 ## Кроки
 1. Програма розробника: developer.apple.com/programs → Enroll (фізична особа), 99 $/рік.
-2. Team ID (developer.apple.com → Membership) вписати в `DEVELOPMENT_TEAM` у `project.yml`,
+2. Team ID `2NMM74GSV6` уже вписаний у `DEVELOPMENT_TEAM` у `project.yml`;
    потім `xcodegen generate`.
 3. App Store Connect → My Apps → «+» → New App:
-   платформа iOS, назва (див. нижче), мова Українська, Bundle ID `com.popeliuhaqa.lifescore`, SKU `lifescore`.
+   платформа iOS, назва (див. нижче), мова Українська, Bundle ID `com.popeliuha.lifescore`, SKU `lifescore`.
 4. Політика приватності: опублікувати `docs/privacy.md` (GitHub Pages, Notion, Telegraph)
    і вставити посилання в App Information → Privacy Policy URL.
 5. App Privacy → Get Started → «No, we do not collect data from this app».
@@ -38,7 +38,7 @@
 6. Профіль у темній темі
 
 Як перезняти: зібрати Debug на iPhone 17 Pro Max, встановити начисто і запускати
-`xcrun simctl launch <device> com.popeliuhaqa.lifescore -demo showcase [-screen checklist|stats|habits] [-statsSubject Вага] [-darkMode YES]`,
+`xcrun simctl launch <device> com.popeliuha.lifescore -demo showcase [-screen checklist|stats|habits] [-statsSubject Вага] [-darkMode YES]`,
 потім `xcrun simctl io <device> screenshot файл.png`.
 
 ## Тексти для сторінки в App Store
@@ -46,7 +46,7 @@
 **Назва (до 30 символів):** LifeScore
 Якщо зайнята: «LifeScore: трекер звичок».
 
-**Підзаголовок (до 30):** Звички, HP і характеристики
+**Підзаголовок (до 30):** Життя — RPG, а ти в ній герой
 
 **Промотекст (до 170, можна міняти без нової версії):**
 Прокачуй себе, як персонажа: корисні звички дають бали й HP, шкідливі забирають. Без реклами, без підписок, назавжди безкоштовно.
