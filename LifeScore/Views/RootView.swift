@@ -2,6 +2,8 @@ import SwiftUI
 
 struct RootView: View {
     @Bindable private var router = AppRouter.shared
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -25,6 +27,10 @@ struct RootView: View {
                     Label(tr("Налаштування"), systemImage: "gearshape")
                 }
                 .tag(AppRouter.Tab.settings)
+        }
+        .task { await HealthSync.sync(context: modelContext) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await HealthSync.sync(context: modelContext) } }
         }
     }
 }

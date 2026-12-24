@@ -18,7 +18,7 @@ final class AppRouter {
 
     private init() {
         selectedTab = switch DebugLaunch.screen {
-        case nil: .profile
+        case nil, "profile", "profile-bottom": .profile
         case "stats": .stats
         case "settings", "settings-bottom", "habits": .settings
         default: .checklist

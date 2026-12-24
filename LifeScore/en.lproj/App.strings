@@ -93,3 +93,24 @@
 "Максимум" = "Maximum";
 "Зміна за період" = "Change over period";
 "Немає даних за цей період" = "No data for this period";
+
+/* Apple Health */
+"Вага з Health" = "Weight from Health";
+"Кроки з Health" = "Steps from Health";
+"Мета" = "Goal";
+"Apple Health" = "Apple Health";
+"Вага заповнюється в дні без запису, а «Кроки» відмічаються самі, коли досягнеш мети. Дані лише читаються і нікуди не відправляються з телефона." = "Weight fills in days with no entry, and Steps gets checked off by itself when you reach the goal. Data is only read and never leaves your phone.";
+
+/* Streak achievements */
+"Ачівки" = "Achievements";
+"рекорд без зриву" = "record without slipping";
+"рекорд поспіль" = "record in a row";
+"без зриву, триває" = "without slipping, ongoing";
+"поспіль, триває" = "in a row, ongoing";
+"рекорд %@" = "record %@";
+"%lld день" = "%lld day";
+"%lld дні" = "%lld days";
+"%lld днів" = "%lld days";
+
+/* Year heatmap */
+"Рік по днях" = "Year by day";

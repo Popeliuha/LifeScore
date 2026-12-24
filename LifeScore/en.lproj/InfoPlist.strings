@@ -1,0 +1,2 @@
+/* Shown by iOS when LifeScore asks to read Apple Health. */
+"NSHealthShareUsageDescription" = "LifeScore reads your weight and step count to fill in Weight and mark Steps for you. Nothing leaves your phone.";

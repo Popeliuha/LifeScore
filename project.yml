@@ -16,6 +16,7 @@ targets:
         # Apple Developer Team ID (developer.apple.com → Membership)
         DEVELOPMENT_TEAM: 2NMM74GSV6
         CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: LifeScore/LifeScore.entitlements
         SUPPORTED_PLATFORMS: iphoneos iphonesimulator
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
@@ -25,7 +26,8 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "LifeScore читає вагу й кроки, щоб самому заповнювати «Вагу» і відмічати «Кроки». Нічого не покидає телефон."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
-        CURRENT_PROJECT_VERSION: 3
+        CURRENT_PROJECT_VERSION: 4
         MARKETING_VERSION: 1.0

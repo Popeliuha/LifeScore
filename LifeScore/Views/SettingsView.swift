@@ -11,6 +11,9 @@ struct SettingsView: View {
     /// Minutes after midnight; 21:00 by default.
     @AppStorage("reminderMinutes") private var reminderMinutes = 21 * 60
     @AppStorage("darkMode") private var darkMode = false
+    @AppStorage(HealthSync.weightKey) private var healthWeight = false
+    @AppStorage(HealthSync.stepsKey) private var healthSteps = false
+    @AppStorage(HealthSync.stepGoalKey) private var stepGoal = HealthSync.defaultStepGoal
     @State private var notificationsDenied = false
     @State private var path: [Route] = DebugLaunch.screen == "habits" ? [.habits] : []
     @State private var exportFile: ExportFile?
@@ -118,6 +121,15 @@ struct SettingsView: View {
             .onChange(of: reminderMinutes) { _, minutes in
                 if reminderEnabled { Reminder.schedule(atMinutes: minutes) }
             }
+            .onChange(of: healthWeight) { _, isOn in
+                if isOn { connectHealth() }
+            }
+            .onChange(of: healthSteps) { _, isOn in
+                if isOn { connectHealth() }
+            }
+            .onChange(of: stepGoal) { _, _ in
+                if healthSteps { Task { await HealthSync.sync(context: modelContext) } }
+            }
             .onChange(of: scenePhase) { _, phase in
                 // Back from the iPhone Settings app: the answer may have changed.
                 if phase == .active { Task { await refreshPermission() } }
@@ -156,6 +168,26 @@ struct SettingsView: View {
                             openURL(url)
                         }
                     }
+                }
+            }
+
+            if HealthSync.isAvailable {
+                Section {
+                    Toggle(isOn: $healthWeight) {
+                        Label(tr("Вага з Health"), systemImage: "scalemass")
+                    }
+                    Toggle(isOn: $healthSteps) {
+                        Label(tr("Кроки з Health"), systemImage: "figure.walk")
+                    }
+                    if healthSteps {
+                        Stepper(value: $stepGoal, in: 1_000 ... 50_000, step: 1_000) {
+                            LabeledContent(tr("Мета"), value: stepGoal.formatted(.number.locale(AppLanguage.current.locale)))
+                        }
+                    }
+                } header: {
+                    Text(tr("Apple Health"))
+                } footer: {
+                    Text(tr("Вага заповнюється в дні без запису, а «Кроки» відмічаються самі, коли досягнеш мети. Дані лише читаються і нікуди не відправляються з телефона."))
                 }
             }
 
@@ -257,6 +289,19 @@ struct SettingsView: View {
             resultMessage = ResultMessage(title: tr("Готово"), text: tr("Дані з файлу відновлено."))
         } catch {
             resultMessage = ResultMessage(title: tr("Не вдалося імпортувати"), text: error.localizedDescription)
+        }
+    }
+
+    // MARK: Health
+
+    private func connectHealth() {
+        Task {
+            if await HealthSync.requestAccess() {
+                await HealthSync.sync(context: modelContext, days: 30)
+            } else {
+                healthWeight = false
+                healthSteps = false
+            }
         }
     }
 

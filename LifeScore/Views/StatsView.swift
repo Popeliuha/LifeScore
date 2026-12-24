@@ -252,6 +252,10 @@ struct StatsView: View {
                 }
             }
 
+            if period == .year {
+                heatmapCard(counts: dayCounts(habit.completions.map { ($0.date, $0.count) }), color: color)
+            }
+
             summaryCard {
                 summaryRow(tr("Разом"), "\(total)")
                 summaryRow(tr("Днів з відміткою"), tr("%1$lld з %2$lld", activeDays, elapsedDays))
@@ -323,6 +327,10 @@ struct StatsView: View {
                 }
             }
 
+            if period == .year {
+                heatmapCard(counts: dayCounts(metric.entries.map { ($0.date, 1) }), color: Metric.dotColor)
+            }
+
             if let first = values.first, let last = values.last,
                let low = values.min(), let high = values.max() {
                 summaryCard {
@@ -336,6 +344,27 @@ struct StatsView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Year heatmap
+
+    /// Totals per day of the shown year.
+    private func dayCounts(_ marks: [(Date, Int)]) -> [Date: Int] {
+        var counts: [Date: Int] = [:]
+        for (date, count) in marks where DateHelpers.isSameYear(date, anchor) {
+            counts[DateHelpers.startOfDay(date), default: 0] += count
+        }
+        return counts
+    }
+
+    private func heatmapCard(counts: [Date: Int], color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(tr("Рік по днях"))
+                .font(.headline)
+            YearHeatmap(year: anchor, counts: counts, color: color)
+        }
+        .padding()
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: - Building blocks

@@ -4,6 +4,7 @@ import SwiftData
 /// Life score, health (HP) and the five stats.
 struct ProfileView: View {
     @Query private var completions: [HabitCompletion]
+    @Query(sort: \Habit.displayOrder) private var habits: [Habit]
     @Query(sort: \Metric.displayOrder) private var metrics: [Metric]
 
     private let startingHP = 10
@@ -50,6 +51,7 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 24) {
                     ScoreHeaderView()
@@ -58,8 +60,21 @@ struct ProfileView: View {
                         metricsCard
                     }
                     statsCard
+                    let streaks = Streaks.achievements(for: habits)
+                    if !streaks.isEmpty {
+                        achievementsCard(streaks)
+                    }
                 }
                 .padding()
+                Color.clear.frame(height: 1).id("bottom")
+            }
+            .onAppear {
+                if DebugLaunch.screen == "profile-bottom" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        proxy.scrollTo("bottom", anchor: .bottom)
+                    }
+                }
+            }
             }
             .navigationTitle(tr("Профіль"))
             .navigationBarTitleDisplayMode(.inline)
@@ -117,6 +132,60 @@ struct ProfileView: View {
         }
         .padding()
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+extension ProfileView {
+    /// Streaks of 10+ days, as achievements.
+    fileprivate func achievementsCard(_ streaks: [HabitStreak]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(tr("Ачівки"))
+                .font(.headline)
+            ForEach(streaks) { streak in
+                AchievementRow(streak: streak)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// "🏆 Біг · 24 дні поспіль, триває · рекорд 30 днів"
+private struct AchievementRow: View {
+    let streak: HabitStreak
+
+    private var caption: String {
+        let harmful = streak.habit.isHarmful
+        guard streak.isOngoing else {
+            return harmful ? tr("рекорд без зриву") : tr("рекорд поспіль")
+        }
+        var text = harmful ? tr("без зриву, триває") : tr("поспіль, триває")
+        if streak.best > streak.current {
+            text += " · " + tr("рекорд %@", Streaks.daysText(streak.best))
+        }
+        return text
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            PixelTrophy(tier: streak.tier)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    HabitDot(colors: streak.habit.dotColors, size: 8)
+                    Text(streak.habit.displayName)
+                        .font(.subheadline.weight(.semibold))
+                }
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(Streaks.daysText(streak.shown))
+                .font(.headline)
+                .fontDesign(.rounded)
+                .monospacedDigit()
+        }
     }
 }
 

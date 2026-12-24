@@ -74,6 +74,68 @@ struct PixelHeart: View {
     }
 }
 
+/// A pixel trophy for streak achievements, coloured by tier. Diamond also
+/// gets a few sparkle pixels.
+struct PixelTrophy: View {
+    var tier: TrophyTier = .gold
+    var size: CGFloat = 26
+
+    private var base: Color {
+        switch tier {
+        case .bronze: Color(red: 0.80, green: 0.50, blue: 0.24)
+        case .silver: Color(red: 0.74, green: 0.76, blue: 0.80)
+        case .gold: Color(red: 1.0, green: 0.76, blue: 0.12)
+        case .diamond: Color(red: 0.36, green: 0.80, blue: 0.98)
+        }
+    }
+
+    private static let sparkles: Set<String> = ["1,5", "2,4", "3,7"]
+
+    // O outline, F fill, H highlight, S shade.
+    private static let pattern = [
+        "..OOOOOOOOO..",
+        "OOOHHFFFFSOOO",
+        "O.OHFFFFFSO.O",
+        "O.OHFFFFFSO.O",
+        ".OOHFFFFFSOO.",
+        "...OHFFFSO...",
+        "....OFFSO....",
+        ".....OFO.....",
+        ".....OFO.....",
+        "....OOFOO....",
+        "...OHFFFSO...",
+        "...OOOOOOO...",
+    ]
+
+    var body: some View {
+        let base = base
+        let diamond = tier == .diamond
+        let outline = Color(red: 0.08, green: 0.08, blue: 0.09)
+        Canvas { context, canvas in
+            let rows = Self.pattern.count
+            let columns = Self.pattern[0].count
+            let pixel = min(canvas.width / CGFloat(columns), canvas.height / CGFloat(rows))
+            for (y, row) in Self.pattern.enumerated() {
+                for (x, symbol) in row.enumerated() {
+                    let color: Color
+                    switch symbol {
+                    case "O": color = outline
+                    case "F" where diamond && Self.sparkles.contains("\(y),\(x)"): color = .white
+                    case "F": color = base
+                    case "H": color = base.blended(with: .white, by: 0.6)
+                    case "S": color = base.blended(with: .black, by: 0.3)
+                    default: continue
+                    }
+                    let rect = CGRect(x: CGFloat(x) * pixel, y: CGFloat(y) * pixel, width: pixel, height: pixel)
+                    context.fill(Path(rect.insetBy(dx: -0.25, dy: -0.25)), with: .color(color))
+                }
+            }
+        }
+        .frame(width: size, height: size * 12 / 13)
+        .accessibilityHidden(true)
+    }
+}
+
 /// A segmented pixel bar: black outline, dark track, yellow fill with a light
 /// top row and a darker bottom row, split into ten blocks.
 struct PixelBar: View {
