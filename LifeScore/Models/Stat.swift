@@ -21,16 +21,6 @@ enum Stat: String, CaseIterable, Identifiable {
         }
     }
 
-    var icon: String {
-        switch self {
-        case .strength: "dumbbell.fill"
-        case .agility: "figure.gymnastics"
-        case .intelligence: "brain.head.profile"
-        case .charisma: "bolt.heart.fill"
-        case .endurance: "figure.run"
-        }
-    }
-
     var color: Color {
         switch self {
         case .strength: .lifeRed

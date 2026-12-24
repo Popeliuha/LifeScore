@@ -136,6 +136,236 @@ struct PixelTrophy: View {
     }
 }
 
+/// A stat's pixel icon. Two looks:
+/// - `.color`: 16×16 items with a dark outline, highlight and shade,
+///   our own drawings in a retro inventory style (the one in use);
+/// - `.mono`: the earlier one-colour 9×9 glyphs, kept as an alternative.
+/// Switch with `PixelStatIcon.style`.
+struct PixelStatIcon: View {
+    enum Style { case color, mono }
+    static let style: Style = .color
+
+    let stat: Stat
+    /// Ink of the mono look (near-black on a chip, the stat colour on an outline).
+    var ink: Color
+    /// Height of the icon in points (whole device pixels keep edges crisp).
+    var size: CGFloat = 16
+
+    private static let outline = "#16161A"
+
+    private var monoPattern: [String] {
+        switch stat {
+        case .strength: [      // dumbbell
+            ".........",
+            ".#.....#.",
+            "##.....##",
+            "##.....##",
+            "#########",
+            "##.....##",
+            "##.....##",
+            ".#.....#.",
+            ".........",
+        ]
+        case .agility: [       // lightning bolt
+            "....###..",
+            "...###...",
+            "..###....",
+            ".#######.",
+            "....###..",
+            "...###...",
+            "..###....",
+            ".###.....",
+            ".##......",
+        ]
+        case .intelligence: [  // book
+            "..######.",
+            ".#.....##",
+            "#######.#",
+            "#.....#.#",
+            "#.###.#.#",
+            "#.....#.#",
+            "#.###.#.#",
+            "#.....##.",
+            "#######..",
+        ]
+        case .charisma: [      // crown
+            ".........",
+            "#...#...#",
+            "##.###.##",
+            "#########",
+            "#########",
+            "#########",
+            ".........",
+            "#########",
+            ".........",
+        ]
+        case .endurance: [     // running figure
+            ".....##..",
+            ".....##..",
+            "..####...",
+            ".#..####.",
+            "...##....",
+            "...#####.",
+            "..#....#.",
+            ".#....#..",
+            "#....#...",
+        ]
+        }
+    }
+
+    /// Rows of palette letters ("." is empty, "O" the outline) and each letter's colour.
+    private var colorSprite: (rows: [String], palette: [Character: String]) {
+        switch stat {
+        case .strength: (      // dumbbell
+            [
+                "................",
+                "................",
+                "................",
+                ".OOO........OOO.",
+                "OWLGO......OWLGO",
+                "OWLGO......OWLGO",
+                "OWLGOOOOOOOOWLGO",
+                "OWLGOMMMMMMOWLGO",
+                "OWLGOSSSSSSOWLGO",
+                "OWLGOOOOOOOOWLGO",
+                "OWLGO......OWLGO",
+                "OWLGO......OWLGO",
+                ".OOO........OOO.",
+                "................",
+                "................",
+                "................",
+            ],
+            ["W": "#d8dce2", "L": "#9aa0aa", "G": "#5a5f69", "M": "#c9cdd3", "S": "#6f747c"]
+        )
+        case .agility: (      // lightning bolt
+            [
+                "..........OOOO..",
+                ".........OHYYSO.",
+                "........OHYYSO..",
+                ".......OHYYSO...",
+                "......OHYYSO....",
+                ".....OHYYYOOOO..",
+                "....OHYYYYYYYSO.",
+                ".....OOOOHYYSO..",
+                ".......OHYYSO...",
+                "......OHYSOO....",
+                ".....OHYSO......",
+                "....OHSOO.......",
+                "...OHSO.........",
+                "..OYOO..........",
+                ".OYO............",
+                "..O.............",
+            ],
+            ["H": "#fff3a0", "Y": "#ffd21f", "S": "#e08a00"]
+        )
+        case .intelligence: (      // book
+            [
+                "................",
+                ".OOOOOOOOOOOOO..",
+                ".OcCCCCCCCCCDO..",
+                ".OcCCCCCCCCCDPO.",
+                ".OcCCGGGGCCCDPO.",
+                ".OcCCGCCGCCCDpO.",
+                ".OcCCGGGGCCCDPO.",
+                ".OcCCCCCCCCCDpO.",
+                ".OcCCCCCCCCCDPO.",
+                ".OcCCCCCCCCCDpO.",
+                ".OcCCCCCCCCCDPO.",
+                ".OcCCCCCCCCCDpO.",
+                ".ODDDDDDDDDDDPO.",
+                "..OPpPpPpPpPpPO.",
+                "...OOOOOOOOOOOO.",
+                "................",
+            ],
+            ["c": "#b0453a", "C": "#8a2a22", "D": "#5c1813", "G": "#f2c230", "P": "#f4ead2", "p": "#c9b98f"]
+        )
+        case .charisma: (      // crown
+            [
+                "................",
+                "................",
+                ".O.....O.....O..",
+                "OHO...OHO...OYO.",
+                "OHO...OHO...OSO.",
+                "OHYO.OHYYO.OYSO.",
+                "OHYYOHYYYYOYYSO.",
+                "OHYYYYYYYYYYYSO.",
+                "OHYYYYYYYYYYYSO.",
+                "OHYRYYYBYYYRYSO.",
+                "OHYYYYYYYYYYYSO.",
+                "OHYYYYYYYYYYYSO.",
+                "OSSSSSSSSSSSSSO.",
+                ".OOOOOOOOOOOOO..",
+                "................",
+                "................",
+            ],
+            ["H": "#fff0a0", "Y": "#ffc61a", "S": "#c98a00", "R": "#e0283a", "B": "#2f7cf6"]
+        )
+        case .endurance: (      // running figure
+            [
+                "..........OOO...",
+                ".........ONNNO..",
+                ".........ONKKO..",
+                ".........OKKKO..",
+                ".........OKKKO..",
+                "........OTTTOOO.",
+                ".......OKTTTKKKO",
+                ".....OOKTTTOOOO.",
+                "....OKKOTTTO....",
+                ".....OOTTTOOO...",
+                "......OBBBBBKO..",
+                ".....OBBOOOOOKO.",
+                "....OKOO...OKO..",
+                "..OOKO....OKO...",
+                ".ORRRO...ORRRO..",
+                "..OOO.....OOO...",
+            ],
+            ["K": "#f1c29b", "N": "#4a2c1a", "T": "#ffffff", "B": "#2d5bd8", "R": "#e0283a"]
+        )
+        }
+    }
+
+    var body: some View {
+        Canvas { context, canvas in
+            let rows: [String]
+            let colorFor: (Character) -> Color?
+            switch Self.style {
+            case .color:
+                let sprite = colorSprite
+                rows = sprite.rows
+                colorFor = { symbol in
+                    if symbol == "O" { return Color(hex: Self.outline) }
+                    return sprite.palette[symbol].map { Color(hex: $0) }
+                }
+            case .mono:
+                rows = monoPattern
+                colorFor = { $0 == "#" ? ink : nil }
+            }
+            let pixel = canvas.height / CGFloat(rows.count)
+            for (y, row) in rows.enumerated() {
+                for (x, symbol) in row.enumerated() {
+                    guard let color = colorFor(symbol) else { continue }
+                    let rect = CGRect(x: CGFloat(x) * pixel, y: CGFloat(y) * pixel, width: pixel, height: pixel)
+                    context.fill(Path(rect.insetBy(dx: -0.1, dy: -0.1)), with: .color(color))
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+private extension Color {
+    /// "#RRGGBB"
+    init(hex: String) {
+        let value = Int(hex.dropFirst(), radix: 16) ?? 0
+        self.init(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
+}
+
 /// A segmented pixel bar: black outline, dark track, yellow fill with a light
 /// top row and a darker bottom row, split into ten blocks.
 struct PixelBar: View {
@@ -185,7 +415,7 @@ struct PixelBar: View {
     }
 }
 
-private extension Color {
+extension Color {
     /// Mixes towards `other` (iOS 17 has no Color.mix).
     func blended(with other: Color, by amount: Double) -> Color {
         var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)

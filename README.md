@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/banner.jpg" alt="LifeScore — Життя — RPG, а ти в ній герой" width="100%">
+  <img src="sources/readme/banner.jpg" alt="LifeScore — Життя — RPG, а ти в ній герой" width="100%">
 </p>
 
 <h1 align="center">LifeScore</h1>
@@ -29,16 +29,16 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/readme/1-profile.jpg" alt="Профіль"><br><sub><b>Профіль</b><br>лайфскор, HP, вага, характеристики</sub></td>
-    <td align="center" width="25%"><img src="docs/readme/2-achievements.jpg" alt="Ачівки"><br><sub><b>Ачівки</b><br>кубки за стріки від 10 днів</sub></td>
-    <td align="center" width="25%"><img src="docs/readme/3-checklist.jpg" alt="Чекліст"><br><sub><b>Чекліст</b><br>увесь тиждень на одному екрані</sub></td>
-    <td align="center" width="25%"><img src="docs/readme/4-year.jpg" alt="Рік по днях"><br><sub><b>Рік по днях</b><br>одна клітинка — один день</sub></td>
+    <td align="center" width="25%"><img src="sources/readme/1-profile.jpg" alt="Профіль"><br><sub><b>Профіль</b><br>лайфскор, HP, вага, характеристики</sub></td>
+    <td align="center" width="25%"><img src="sources/readme/2-achievements.jpg" alt="Ачівки"><br><sub><b>Ачівки</b><br>кубки за стріки від 10 днів</sub></td>
+    <td align="center" width="25%"><img src="sources/readme/3-checklist.jpg" alt="Чекліст"><br><sub><b>Чекліст</b><br>увесь тиждень на одному екрані</sub></td>
+    <td align="center" width="25%"><img src="sources/readme/4-year.jpg" alt="Рік по днях"><br><sub><b>Рік по днях</b><br>одна клітинка — один день</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/readme/5-stats.jpg" alt="Статистика"><br><sub><b>Статистика</b><br>кожна звичка за місяць або рік</sub></td>
-    <td align="center"><img src="docs/readme/6-weight.jpg" alt="Вага"><br><sub><b>Вага</b><br>графік і зміна за тиждень/місяць</sub></td>
-    <td align="center"><img src="docs/readme/7-habits.jpg" alt="Звички"><br><sub><b>Свої звички</b><br>бали, характеристики, вплив на HP</sub></td>
-    <td align="center"><img src="docs/readme/8-profile-dark.jpg" alt="Темна тема"><br><sub><b>Темна тема</b><br>для нічних підсумків дня</sub></td>
+    <td align="center"><img src="sources/readme/5-stats.jpg" alt="Статистика"><br><sub><b>Статистика</b><br>кожна звичка за місяць або рік</sub></td>
+    <td align="center"><img src="sources/readme/6-weight.jpg" alt="Вага"><br><sub><b>Вага</b><br>графік і зміна за тиждень/місяць</sub></td>
+    <td align="center"><img src="sources/readme/7-habits.jpg" alt="Звички"><br><sub><b>Свої звички</b><br>бали, характеристики, вплив на HP</sub></td>
+    <td align="center"><img src="sources/readme/8-profile-dark.jpg" alt="Темна тема"><br><sub><b>Темна тема</b><br>для нічних підсумків дня</sub></td>
   </tr>
 </table>
 
@@ -146,8 +146,18 @@ LifeScore/
 │   └── DateHelpers.swift             # Утиліти для дат
 ├── PrivacyInfo.xcprivacy             # Опис приватності для App Store
 └── Assets.xcassets/                  # Іконка та кольори
-scripts/check-strings.py              # Перевірка перекладів
-docs/                                 # App Store, приватність, скриншоти, банери
+scripts/
+├── check-strings.py                  # Перевірка перекладів
+├── screenshots.sh                    # Перезнімає скриншоти, банери й картинки для README одним запуском
+├── draw-banner.swift                 # Банер App Store зі скриншотів
+└── draw-app-icon.swift               # Іконка апки
+sources/                              # Усі картинки
+├── screenshots/original/             # Скриншоти 1320×2868 (iPhone 17 Pro Max)
+├── screenshots/app-store/            # Ті самі 1206×2622 JPEG для App Store Connect
+├── banners/                          # Банери App Store (Header / Search Results)
+├── readme/                           # Легкі копії для цього README
+└── icons/                            # Аркуш піксельних іконок характеристик
+docs/                                 # App Store (тексти, кроки) і політика приватності
 ```
 
 </details>
@@ -177,4 +187,6 @@ xcrun simctl launch <device> com.popeliuha.lifescore -demo showcase -appLanguage
 
 ### App Store
 
-Публікація покроково, тексти для сторінки й скриншоти: [docs/AppStore.md](docs/AppStore.md). Скриншоти для App Store (6,3", 1206×2622) лежать у [docs/screenshots/1206x2622/](docs/screenshots/1206x2622/).
+Публікація покроково і тексти для сторінки: [docs/AppStore.md](docs/AppStore.md). Скриншоти для App Store (6,3", 1206×2622) лежать у [sources/screenshots/app-store/](sources/screenshots/app-store/), банери — у [sources/banners/](sources/banners/).
+
+Після змін в інтерфейсі всі картинки перезнімаються одним запуском: `scripts/screenshots.sh`. Скрипт збирає Debug, знімає 8 екранів у симуляторі iPhone 17 Pro Max з демо-даними, робить з них JPEG для App Store і README і перемальовує банери.

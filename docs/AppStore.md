@@ -29,7 +29,7 @@
 у App Store Connect «+ Version». Перед зміною моделей даних — правила в `LifeScore/Models/Schema.swift`.
 
 ## Скріншоти (iPhone 6,3", 1206×2622)
-Для App Store Connect — JPEG без прозорості в `docs/screenshots/1206x2622/` (слот «iPhone with Dynamic Island, medium display», 6,1"/6,3"). PNG 1320×2868 у `docs/screenshots/` — оригінали. Знято в симуляторі iPhone 17 Pro Max з демо-даними (`-demo showcase`: рік прогресу, сигарети кинуто ~110 днів тому):
+Для App Store Connect — JPEG без прозорості в `sources/screenshots/app-store/` (слот «iPhone with Dynamic Island, medium display», 6,1"/6,3"). PNG 1320×2868 у `sources/screenshots/original/` — оригінали. Банери (Header / Search Results) — у `sources/banners/`. Знято в симуляторі iPhone 17 Pro Max з демо-даними (`-demo showcase`: рік прогресу, сигарети кинуто ~110 днів тому):
 1. Профіль — лайфскор, HP, вага, характеристики
 2. Ачівки — кубки за стріки (бронза, срібло, золото, діамант)
 3. Чекліст — тиждень
@@ -39,9 +39,7 @@
 7. Звички з категоріями
 8. Профіль у темній темі
 
-Як перезняти: зібрати Debug на iPhone 17 Pro Max, встановити начисто і запускати
-`xcrun simctl launch <device> com.popeliuha.lifescore -demo showcase -appLanguage uk [-screen profile-bottom|checklist|stats|habits] [-statsPeriod year] [-statsSubject Кроки] [-darkMode YES]`,
-потім `xcrun simctl io <device> screenshot файл.png`.
+Як перезняти все (скриншоти, JPEG для App Store і README, банери): `scripts/screenshots.sh` з кореня репозиторію.
 
 ## Тексти для сторінки в App Store
 
