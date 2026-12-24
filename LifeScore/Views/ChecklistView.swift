@@ -52,16 +52,16 @@ struct ChecklistView: View {
                 ),
                 presenting: countTarget
             ) { target in
-                TextField(tr("Кількість"), text: $countInput)
+                TextField(tr("checklist.count.title"), text: $countInput)
                     .keyboardType(.numberPad)
-                Button(tr("Скасувати"), role: .cancel) {}
-                Button(tr("Зберегти")) {
+                Button(tr("common.cancel"), role: .cancel) {}
+                Button(tr("common.save")) {
                     if let value = Int(countInput.trimmingCharacters(in: .whitespaces)) {
                         setCount(value, habit: target.habit, day: target.day)
                     }
                 }
             } message: { _ in
-                Text(tr("Скільки разів за день (0 — прибрати)"))
+                Text(tr("checklist.count.message"))
             }
             .alert(
                 metricTarget?.metric.displayName ?? "",
@@ -71,25 +71,25 @@ struct ChecklistView: View {
                 ),
                 presenting: metricTarget
             ) { target in
-                TextField(target.metric.unit.isEmpty ? tr("Значення") : target.metric.displayUnit, text: $metricInput)
+                TextField(target.metric.unit.isEmpty ? tr("checklist.value.title") : target.metric.displayUnit, text: $metricInput)
                     .keyboardType(.decimalPad)
-                Button(tr("Скасувати"), role: .cancel) {}
-                Button(tr("Зберегти")) {
+                Button(tr("common.cancel"), role: .cancel) {}
+                Button(tr("common.save")) {
                     saveMetricInput(for: target)
                 }
             } message: { _ in
-                Text(tr("Порожнє поле — прибрати значення"))
+                Text(tr("checklist.value.message"))
             }
         }
     }
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label(tr("Немає звичок"), systemImage: "star")
+            Label(tr("common.noHabits"), systemImage: "star")
         } description: {
-            Text(tr("Звички додаються в Налаштуваннях"))
+            Text(tr("checklist.empty.message"))
         } actions: {
-            Button(tr("Перейти до налаштувань")) {
+            Button(tr("checklist.empty.button")) {
                 AppRouter.shared.selectedTab = .settings
             }
         }

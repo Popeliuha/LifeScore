@@ -29,16 +29,18 @@
 у App Store Connect «+ Version». Перед зміною моделей даних — правила в `LifeScore/Models/Schema.swift`.
 
 ## Скріншоти (iPhone 6,3", 1206×2622)
-Для App Store Connect — JPEG без прозорості в `docs/screenshots/1206x2622/` (слот «iPhone with Dynamic Island, medium display», 6,1"/6,3"). PNG 1320×2868 у `docs/screenshots/` — оригінали. Знято в симуляторі iPhone 17 Pro Max з демо-даними (`-demo showcase`):
+Для App Store Connect — JPEG без прозорості в `docs/screenshots/1206x2622/` (слот «iPhone with Dynamic Island, medium display», 6,1"/6,3"). PNG 1320×2868 у `docs/screenshots/` — оригінали. Знято в симуляторі iPhone 17 Pro Max з демо-даними (`-demo showcase`: рік прогресу, сигарети кинуто ~110 днів тому):
 1. Профіль — лайфскор, HP, вага, характеристики
-2. Чекліст — тиждень
-3. Статистика звички за місяць
-4. Графік ваги
-5. Звички з категоріями
-6. Профіль у темній темі
+2. Ачівки — кубки за стріки (бронза, срібло, золото, діамант)
+3. Чекліст — тиждень
+4. Рік по днях — карта року для «Кроків»
+5. Статистика звички за місяць
+6. Графік ваги
+7. Звички з категоріями
+8. Профіль у темній темі
 
 Як перезняти: зібрати Debug на iPhone 17 Pro Max, встановити начисто і запускати
-`xcrun simctl launch <device> com.popeliuha.lifescore -demo showcase [-screen checklist|stats|habits] [-statsSubject Вага] [-darkMode YES]`,
+`xcrun simctl launch <device> com.popeliuha.lifescore -demo showcase -appLanguage uk [-screen profile-bottom|checklist|stats|habits] [-statsPeriod year] [-statsSubject Кроки] [-darkMode YES]`,
 потім `xcrun simctl io <device> screenshot файл.png`.
 
 ## Тексти для сторінки в App Store
@@ -59,7 +61,7 @@ LifeScore — трекер звичок, у якому твоє життя ма�
 Звички прокачують п'ять характеристик: Силу, Спритність, Інтелект, Харизму й Витривалість. Силові тренування — це Сила, мови й навчання — Інтелект, біг — Спритність і Витривалість.
 
 HP — ТВОЄ ЗДОРОВ'Я
-Звички, що впливають на здоров'я, наповнюють або спустошують шкалу HP. Перевищив максимум — шкала росте разом із тобою.
+Звички, що впливають на здоров'я, наповнюють або спустошують шкалу HP. HP вийшло за максимум — шкала росте разом із тобою.
 
 ЧЕКЛІСТ НА ТИЖДЕНЬ
 Усі звички й дні на одному екрані. Тап — відмітити, довгий тап — вказати кількість. Свайп — інший тиждень.

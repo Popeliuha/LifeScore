@@ -59,8 +59,8 @@ enum BackupError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unreadable: tr("Це не файл LifeScore або він пошкоджений.")
-        case .newerFormat: tr("Файл зроблено новішою версією LifeScore. Онови апку й спробуй ще раз.")
+        case .unreadable: tr("backup.error.notLifeScore")
+        case .newerFormat: tr("backup.error.newerVersion")
         }
     }
 }

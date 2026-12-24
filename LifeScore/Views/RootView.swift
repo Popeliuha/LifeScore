@@ -9,22 +9,22 @@ struct RootView: View {
         TabView(selection: $router.selectedTab) {
             ProfileView()
                 .tabItem {
-                    Label(tr("Профіль"), systemImage: "person.crop.circle")
+                    Label(tr("tab.profile"), systemImage: "person.crop.circle")
                 }
                 .tag(AppRouter.Tab.profile)
             ChecklistView()
                 .tabItem {
-                    Label(tr("Чекліст"), systemImage: "checklist")
+                    Label(tr("tab.checklist"), systemImage: "checklist")
                 }
                 .tag(AppRouter.Tab.checklist)
             StatsView()
                 .tabItem {
-                    Label(tr("Статистика"), systemImage: "chart.bar.xaxis")
+                    Label(tr("tab.stats"), systemImage: "chart.bar.xaxis")
                 }
                 .tag(AppRouter.Tab.stats)
             SettingsView()
                 .tabItem {
-                    Label(tr("Налаштування"), systemImage: "gearshape")
+                    Label(tr("tab.settings"), systemImage: "gearshape")
                 }
                 .tag(AppRouter.Tab.settings)
         }

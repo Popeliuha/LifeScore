@@ -12,8 +12,8 @@ struct StatsView: View {
 
         var title: String {
             switch self {
-            case .month: tr("Місяць")
-            case .year: tr("Рік")
+            case .month: tr("statistics.month")
+            case .year: tr("statistics.year")
             }
         }
     }
@@ -92,7 +92,7 @@ struct StatsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    Picker(tr("Період"), selection: $period) {
+                    Picker(tr("statistics.period"), selection: $period) {
                         ForEach(Period.allCases) { period in
                             Text(period.title).tag(period)
                         }
@@ -109,7 +109,7 @@ struct StatsView: View {
                             } else if let metric = selectedMetric {
                                 metricSection(metric)
                             } else {
-                                ContentUnavailableView(tr("Немає звичок"), systemImage: "chart.bar")
+                                ContentUnavailableView(tr("common.noHabits"), systemImage: "chart.bar")
                             }
                         }
                         .id(periodKey)
@@ -123,7 +123,7 @@ struct StatsView: View {
                 .padding()
             }
             .simultaneousGesture(periodSwipe)
-            .navigationTitle(tr("Статистика"))
+            .navigationTitle(tr("tab.stats"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -174,13 +174,13 @@ struct StatsView: View {
 
     private var subjectPicker: some View {
         Menu {
-            Section(tr("Звички")) {
+            Section(tr("statistics.habits")) {
                 ForEach(habits) { habit in
                     Button(habit.displayName) { subject = .habit(habit.persistentModelID) }
                 }
             }
             if !metrics.isEmpty {
-                Section(tr("Показники")) {
+                Section(tr("habits.metrics")) {
                     ForEach(metrics) { metric in
                         Button(metric.displayName) { subject = .metric(metric.persistentModelID) }
                     }
@@ -231,10 +231,15 @@ struct StatsView: View {
         }).count
 
         return VStack(spacing: 20) {
+            // The year day by day comes first: it is the more telling view.
+            if period == .year {
+                heatmapCard(counts: dayCounts(habit.completions.map { ($0.date, $0.count) }), color: color)
+            }
+
             chartCard(isEmpty: total == 0) {
                 if period == .month {
                     Chart(points) { point in
-                        BarMark(x: .value(tr("День"), point.day), y: .value(tr("Разів"), point.value), width: .fixed(6))
+                        BarMark(x: .value(tr("statistics.axis.day"), point.day), y: .value(tr("statistics.axis.times"), point.value), width: .fixed(6))
                             .foregroundStyle(color.gradient)
                             .cornerRadius(3)
                     }
@@ -243,7 +248,7 @@ struct StatsView: View {
                     .chartYAxis { countAxis }
                 } else {
                     Chart(points) { point in
-                        BarMark(x: .value(tr("Місяць"), point.label), y: .value(tr("Разів"), point.value))
+                        BarMark(x: .value(tr("statistics.month"), point.label), y: .value(tr("statistics.axis.times"), point.value))
                             .foregroundStyle(color.gradient)
                             .cornerRadius(4)
                     }
@@ -252,16 +257,12 @@ struct StatsView: View {
                 }
             }
 
-            if period == .year {
-                heatmapCard(counts: dayCounts(habit.completions.map { ($0.date, $0.count) }), color: color)
-            }
-
             summaryCard {
-                summaryRow(tr("Разом"), "\(total)")
-                summaryRow(tr("Днів з відміткою"), tr("%1$lld з %2$lld", activeDays, elapsedDays))
-                summaryRow(tr("Вплив на бал"), signed(total * habit.score))
+                summaryRow(tr("statistics.total"), "\(total)")
+                summaryRow(tr("statistics.daysMarked"), tr("statistics.xOfY", activeDays, elapsedDays))
+                summaryRow(tr("statistics.scoreImpact"), signed(total * habit.score))
                 if period == .year, let best = points.max(by: { $0.value < $1.value }), best.value > 0 {
-                    summaryRow(habit.isHarmful ? tr("Найгірший місяць") : tr("Найкращий місяць"), "\(best.label) · \(Int(best.value))")
+                    summaryRow(habit.isHarmful ? tr("statistics.worstMonth") : tr("statistics.bestMonth"), "\(best.label) · \(Int(best.value))")
                 }
             }
         }
@@ -305,11 +306,16 @@ struct StatsView: View {
         let unit = metric.unit.isEmpty ? "" : " \(metric.displayUnit)"
 
         return VStack(spacing: 20) {
+            // The year day by day comes first: it is the more telling view.
+            if period == .year {
+                heatmapCard(counts: dayCounts(metric.entries.map { ($0.date, 1) }), color: Metric.dotColor)
+            }
+
             chartCard(isEmpty: points.isEmpty) {
                 if period == .month {
                     Chart(points) { point in
-                        LineMark(x: .value(tr("День"), point.day), y: .value(metric.displayName, point.value))
-                        PointMark(x: .value(tr("День"), point.day), y: .value(metric.displayName, point.value))
+                        LineMark(x: .value(tr("statistics.axis.day"), point.day), y: .value(metric.displayName, point.value))
+                        PointMark(x: .value(tr("statistics.axis.day"), point.day), y: .value(metric.displayName, point.value))
                     }
                     .foregroundStyle(Metric.dotColor)
                     .chartXAxis { dayAxis }
@@ -317,8 +323,8 @@ struct StatsView: View {
                     .chartYScale(domain: .automatic(includesZero: false))
                 } else {
                     Chart(points) { point in
-                        LineMark(x: .value(tr("Місяць"), point.label), y: .value(metric.displayName, point.value))
-                        PointMark(x: .value(tr("Місяць"), point.label), y: .value(metric.displayName, point.value))
+                        LineMark(x: .value(tr("statistics.month"), point.label), y: .value(metric.displayName, point.value))
+                        PointMark(x: .value(tr("statistics.month"), point.label), y: .value(metric.displayName, point.value))
                     }
                     .foregroundStyle(Metric.dotColor)
                     .chartXScale(domain: buckets.indices.map(label(for:)))
@@ -327,19 +333,15 @@ struct StatsView: View {
                 }
             }
 
-            if period == .year {
-                heatmapCard(counts: dayCounts(metric.entries.map { ($0.date, 1) }), color: Metric.dotColor)
-            }
-
             if let first = values.first, let last = values.last,
                let low = values.min(), let high = values.max() {
                 summaryCard {
-                    summaryRow(tr("Мінімум"), MetricEntry.format(low) + unit)
-                    summaryRow(tr("Середнє"), MetricEntry.format(values.reduce(0, +) / Double(values.count)) + unit)
-                    summaryRow(tr("Максимум"), MetricEntry.format(high) + unit)
+                    summaryRow(tr("statistics.min"), MetricEntry.format(low) + unit)
+                    summaryRow(tr("statistics.average"), MetricEntry.format(values.reduce(0, +) / Double(values.count)) + unit)
+                    summaryRow(tr("statistics.max"), MetricEntry.format(high) + unit)
                     if values.count > 1 {
                         let change = last - first
-                        summaryRow(tr("Зміна за період"), (change > 0 ? "+" : change < 0 ? "−" : "") + MetricEntry.format(abs(change)) + unit)
+                        summaryRow(tr("statistics.change"), (change > 0 ? "+" : change < 0 ? "−" : "") + MetricEntry.format(abs(change)) + unit)
                     }
                 }
             }
@@ -359,7 +361,7 @@ struct StatsView: View {
 
     private func heatmapCard(counts: [Date: Int], color: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(tr("Рік по днях"))
+            Text(tr("statistics.yearByDay"))
                 .font(.headline)
             YearHeatmap(year: anchor, counts: counts, color: color)
         }
@@ -403,7 +405,7 @@ struct StatsView: View {
             .frame(height: 240)
             .overlay {
                 if isEmpty {
-                    Text(tr("Немає даних за цей період"))
+                    Text(tr("statistics.noData"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 12)

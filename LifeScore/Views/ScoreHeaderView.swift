@@ -17,7 +17,7 @@ struct ScoreHeaderView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(tr("Твій лайфскор:"))
+            Text(tr("profile.lifeScore"))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
             Text("\(totalScore)")

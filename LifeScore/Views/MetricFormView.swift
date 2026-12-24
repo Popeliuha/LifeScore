@@ -17,22 +17,22 @@ struct MetricFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(tr("Назва"), text: $name)
-                    TextField(tr("Одиниця (кг, год…)"), text: $unit)
+                    TextField(tr("common.name"), text: $name)
+                    TextField(tr("metricForm.unit"), text: $unit)
                 } header: {
-                    Text(tr("Показник"))
+                    Text(tr("habits.metric"))
                 } footer: {
-                    Text(tr("Одне число на день. На бал не впливає."))
+                    Text(tr("metricForm.footer"))
                 }
             }
-            .navigationTitle(isEditing ? tr("Редагування") : tr("Новий показник"))
+            .navigationTitle(isEditing ? tr("common.editing") : tr("metricForm.newTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(tr("Скасувати")) { dismiss() }
+                    Button(tr("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(tr("Зберегти"), action: save)
+                    Button(tr("common.save"), action: save)
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }

@@ -94,22 +94,22 @@ struct SettingsView: View {
                 handleImport(result)
             }
             .alert(
-                tr("Замінити всі дані?"),
+                tr("settings.data.replaceTitle"),
                 isPresented: Binding(
                     get: { pendingImport != nil },
                     set: { if !$0 { pendingImport = nil } }
                 ),
                 presenting: pendingImport
             ) { backup in
-                Button(tr("Скасувати"), role: .cancel) {}
-                Button(tr("Замінити"), role: .destructive) { restore(backup) }
+                Button(tr("common.cancel"), role: .cancel) {}
+                Button(tr("settings.data.replace"), role: .destructive) { restore(backup) }
             } message: { backup in
                 Text(importSummary(backup))
             }
             .alert(item: $resultMessage) { message in
                 Alert(title: Text(message.title), message: Text(message.text))
             }
-            .navigationTitle(tr("Налаштування"))
+            .navigationTitle(tr("tab.settings"))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: reminderEnabled) { _, isOn in
                 if isOn {
@@ -142,28 +142,28 @@ struct SettingsView: View {
         Form {
             Section {
                 NavigationLink(value: Route.habits) {
-                    Label(tr("Звички та показники"), systemImage: "list.bullet")
+                    Label(tr("habits.title"), systemImage: "list.bullet")
                 }
             } footer: {
-                Text(tr("Додавай, змінюй, видаляй і переставляй звички та показники."))
+                Text(tr("habits.footer"))
             }
 
             Section {
                 Toggle(isOn: $reminderEnabled) {
-                    Label(tr("Щоденне нагадування"), systemImage: "bell.badge")
+                    Label(tr("settings.reminder.toggle"), systemImage: "bell.badge")
                 }
-                DatePicker(tr("Час"), selection: reminderTime, displayedComponents: .hourAndMinute)
+                DatePicker(tr("settings.reminder.time"), selection: reminderTime, displayedComponents: .hourAndMinute)
                     .disabled(!reminderEnabled)
             } header: {
-                Text(tr("Нагадування"))
+                Text(tr("settings.reminder.header"))
             } footer: {
-                Text(tr("Щодня в цей час прийде сповіщення заповнити звички й вагу."))
+                Text(tr("settings.reminder.footer"))
             }
 
             if notificationsDenied {
                 Section {
-                    Text(tr("Сповіщення для LifeScore вимкнені в налаштуваннях iPhone."))
-                    Button(tr("Відкрити налаштування iPhone")) {
+                    Text(tr("settings.reminder.denied"))
+                    Button(tr("settings.reminder.openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             openURL(url)
                         }
@@ -174,20 +174,20 @@ struct SettingsView: View {
             if HealthSync.isAvailable {
                 Section {
                     Toggle(isOn: $healthWeight) {
-                        Label(tr("Вага з Health"), systemImage: "scalemass")
+                        Label(tr("settings.health.weight"), systemImage: "scalemass")
                     }
                     Toggle(isOn: $healthSteps) {
-                        Label(tr("Кроки з Health"), systemImage: "figure.walk")
+                        Label(tr("settings.health.steps"), systemImage: "figure.walk")
                     }
                     if healthSteps {
                         Stepper(value: $stepGoal, in: 1_000 ... 50_000, step: 1_000) {
-                            LabeledContent(tr("Мета"), value: stepGoal.formatted(.number.locale(AppLanguage.current.locale)))
+                            LabeledContent(tr("settings.health.goal"), value: stepGoal.formatted(.number.locale(AppLanguage.current.locale)))
                         }
                     }
                 } header: {
-                    Text(tr("Apple Health"))
+                    Text(tr("settings.health.header"))
                 } footer: {
-                    Text(tr("Вага заповнюється в дні без запису, а «Кроки» відмічаються самі, коли досягнеш мети. Дані лише читаються і нікуди не відправляються з телефона."))
+                    Text(tr("settings.health.footer"))
                 }
             }
 
@@ -197,15 +197,15 @@ struct SettingsView: View {
                         Text(verbatim: language.nativeName).tag(language)
                     }
                 } label: {
-                    Label(tr("Мова"), systemImage: "globe")
+                    Label(tr("settings.language.title"), systemImage: "globe")
                 }
             } footer: {
-                Text(tr("Стандартні звички й «Вага» теж перекладаються. Свої звички показуються так, як ти їх назвеш."))
+                Text(tr("settings.language.footer"))
             }
 
-            Section(tr("Вигляд")) {
+            Section(tr("settings.appearance.header")) {
                 Toggle(isOn: $darkMode) {
-                    Label(tr("Темна тема"), systemImage: "moon.fill")
+                    Label(tr("settings.appearance.darkMode"), systemImage: "moon.fill")
                 }
             }
 
@@ -213,38 +213,38 @@ struct SettingsView: View {
                 Button {
                     export()
                 } label: {
-                    Label(tr("Експортувати дані"), systemImage: "square.and.arrow.up")
+                    Label(tr("settings.data.export"), systemImage: "square.and.arrow.up")
                 }
                 Button {
                     showingImporter = true
                 } label: {
-                    Label(tr("Імпортувати з файлу"), systemImage: "square.and.arrow.down")
+                    Label(tr("settings.data.import"), systemImage: "square.and.arrow.down")
                 }
             } header: {
-                Text(tr("Дані"))
+                Text(tr("settings.data.header"))
             } footer: {
-                Text(tr("Усі звички, відмітки й показники в одному файлі. Збережи його у «Файли», iCloud Drive чи надішли собі: так дані переживуть і видалення апки, і новий телефон."))
+                Text(tr("settings.data.footer"))
             }
 
             Section {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(tr("Чесне слово"), systemImage: "heart.fill")
+                    Label(tr("settings.promise.title"), systemImage: "heart.fill")
                         .font(.headline)
                         .foregroundStyle(Color.lifeGreen)
-                    Text(tr("LifeScore ніколи не стане платним і в ньому ніколи не буде реклами. Користуйся хоч усе життя."))
-                    Text(tr("Єдине, за що я плачу, це 99 $ на рік, щоб апка жила в App Store. Є ідея, баг чи просто «дякую»? Пиши в Telegram\u{00A0}😇"))
+                    Text(tr("settings.promise.free"))
+                    Text(tr("settings.promise.contact"))
                         .foregroundStyle(.secondary)
                 }
                 .font(.subheadline)
                 .padding(.vertical, 4)
 
                 Link(destination: URL(string: "https://t.me/popeliuhaqa")!) {
-                    Label(tr("Написати @popeliuhaqa"), systemImage: "paperplane.fill")
+                    Label(tr("settings.promise.telegram"), systemImage: "paperplane.fill")
                 }
             }
 
             Section {
-                LabeledContent(tr("Версія"), value: appVersion)
+                LabeledContent(tr("settings.version"), value: appVersion)
                     .id("bottom")
             }
         }
@@ -261,7 +261,7 @@ struct SettingsView: View {
             let backup = try Backup.make(context: modelContext, settings: settings)
             exportFile = ExportFile(url: try Backup.writeFile(backup))
         } catch {
-            resultMessage = ResultMessage(title: tr("Не вдалося експортувати"), text: error.localizedDescription)
+            resultMessage = ResultMessage(title: tr("settings.data.exportFailed"), text: error.localizedDescription)
         }
     }
 
@@ -269,16 +269,16 @@ struct SettingsView: View {
         do {
             pendingImport = try Backup.read(from: result.get())
         } catch {
-            resultMessage = ResultMessage(title: tr("Не вдалося відкрити файл"), text: error.localizedDescription)
+            resultMessage = ResultMessage(title: tr("settings.data.openFailed"), text: error.localizedDescription)
         }
     }
 
     private func importSummary(_ backup: LifeScoreBackup) -> String {
         let date = backup.exportedAt.formatted(.dateTime.day().month(.wide).year().locale(AppLanguage.current.locale))
         return tr(
-            "Файл від %1$@: звичок %2$lld, відміток %3$lld, показників %4$lld, їхніх записів %5$lld.",
+            "settings.data.importSummary",
             date, backup.habits.count, backup.completionCount, backup.metrics.count, backup.entryCount
-        ) + "\n\n" + tr("Поточні дані буде замінено. Якщо хочеш їх зберегти, спершу зроби експорт.")
+        ) + "\n\n" + tr("settings.data.importWarning")
     }
 
     private func restore(_ backup: LifeScoreBackup) {
@@ -286,9 +286,9 @@ struct SettingsView: View {
             try Backup.restore(backup, into: modelContext)
             reminderMinutes = backup.settings.reminderMinutes
             darkMode = backup.settings.darkMode
-            resultMessage = ResultMessage(title: tr("Готово"), text: tr("Дані з файлу відновлено."))
+            resultMessage = ResultMessage(title: tr("common.done"), text: tr("settings.data.restored"))
         } catch {
-            resultMessage = ResultMessage(title: tr("Не вдалося імпортувати"), text: error.localizedDescription)
+            resultMessage = ResultMessage(title: tr("settings.data.importFailed"), text: error.localizedDescription)
         }
     }
 

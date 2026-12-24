@@ -46,18 +46,37 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
-/// Translations live in en.lproj/App.strings, keyed by the Ukrainian text.
-/// A separate table (not Localizable) keeps SwiftUI from translating plain
-/// literals by the iPhone's language behind the app setting's back.
-private let englishBundle: Bundle? = Bundle.main.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:))
+/// UI text by key, one JSON file per language: Strings/uk.json and
+/// Strings/en.json (`"settings.health.footer": "…"`). Ukrainian is the
+/// fallback when a key is missing in another language, then the key itself.
+enum Strings {
+    private static var tables: [AppLanguage: [String: String]] = [:]
 
-/// The text in the app's language. Ukrainian is the key itself.
-func tr(_ key: String) -> String {
-    guard AppLanguage.current == .en, let bundle = englishBundle else { return key }
-    return bundle.localizedString(forKey: key, value: key, table: "App")
+    static func table(_ language: AppLanguage) -> [String: String] {
+        if let table = tables[language] { return table }
+        let table = Bundle.main.url(forResource: language.rawValue, withExtension: "json")
+            .flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        tables[language] = table
+        return table
+    }
+
+    static func text(_ key: String, in language: AppLanguage) -> String {
+        table(language)[key] ?? table(.uk)[key] ?? key
+    }
 }
 
-/// A format string in the app's language, filled with `arguments`
+/// The text for `key` in the app's language.
+func tr(_ key: String) -> String {
+    Strings.text(key, in: AppLanguage.current)
+}
+
+/// The text for `key` in a given language (the first-launch screen shows both).
+func tr(_ key: String, in language: AppLanguage) -> String {
+    Strings.text(key, in: language)
+}
+
+/// A format text in the app's language, filled with `arguments`
 /// (`%@` for text, `%lld` for whole numbers, `%1$@`… to reorder).
 func tr(_ key: String, _ arguments: CVarArg...) -> String {
     String(format: tr(key), locale: AppLanguage.current.locale, arguments: arguments)

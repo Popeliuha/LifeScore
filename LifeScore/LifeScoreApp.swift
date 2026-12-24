@@ -21,8 +21,9 @@ struct LifeScoreApp: App {
     }
 
     #if DEBUG
-    /// `-demo showcase`: two good months (mostly healthy habits, weight
-    /// going down) for App Store screenshots. Only on an empty history.
+    /// `-demo showcase`: a year of getting better, for App Store screenshots:
+    /// habits grow steadier towards today, cigarettes quit ~110 days ago,
+    /// weight goes down over the last two months. Only on an empty history.
     private static func seedShowcase(context: ModelContext) {
         guard UserDefaults.standard.string(forKey: "demo") == "showcase",
               (try? context.fetchCount(FetchDescriptor<HabitCompletion>())) == 0,
@@ -32,9 +33,9 @@ struct LifeScoreApp: App {
 
         let chance: [String: Int] = [
             "Силові": 45, "Біг": 40, "Йога": 35, "Кроки": 80, "Вітаміни": 85,
-            "Навчання": 60, "Ін. мова": 70, "Медитація": 55, "Книги": 65,
-            "Кава": 30, "Сіги": 0, "Алкоголь": 6, "Нерви": 12,
-            "Цукор": 15, "Глютен": 8, "Молочка": 10,
+            "Навчання": 60, "Ін. мова": 70, "Медитація": 55, "Книги": 80,
+            "Кава": 30, "Сіги": 0, "Алкоголь": 6, "Нерви": 8,
+            "Цукор": 10, "Глютен": 8, "Молочка": 10,
         ]
         let today = DateHelpers.startOfDay(Date())
         var seed: UInt64 = 42
@@ -42,13 +43,22 @@ struct LifeScoreApp: App {
             seed = seed &* 6364136223846793005 &+ 1442695040888963407
             return Int((seed >> 33) % 100)
         }
-        for daysAgo in 0 ..< 62 {
+        let yearDays = DateHelpers.daysBetween(DateHelpers.startOfYear(today), today) + 1
+        for daysAgo in 0 ..< yearDays {
             let day = DateHelpers.adding(.day, -daysAgo, to: today)
-            for habit in habits where roll() < (chance[habit.name] ?? 0) {
+            // 0 today … 1 on January 1st: early in the year is shakier.
+            let past = Double(daysAgo) / Double(max(yearDays - 1, 1))
+            func chanceToday(_ habit: Habit) -> Int {
+                if habit.name == "Сіги" { return daysAgo > 110 ? 55 : 0 }
+                if habit.name == "Вітаміни", daysAgo < 55 { return 100 }
+                let base = Double(chance[habit.name] ?? 0)
+                return Int(habit.isHarmful ? base * (1 + 0.5 * past) : base * (1 - 0.45 * past))
+            }
+            for habit in habits where roll() < chanceToday(habit) {
                 let count = habit.name == "Кроки" && roll() < 30 ? 2 : 1
                 context.insert(HabitCompletion(date: day, count: count, habit: habit))
             }
-            if daysAgo % 2 == 0 || daysAgo < 3 {
+            if daysAgo < 62, daysAgo % 2 == 0 || daysAgo < 3 {
                 let value = 66.4 + Double(daysAgo) * 0.045 + Double(roll() % 4) * 0.1
                 context.insert(MetricEntry(date: day, value: (value * 10).rounded() / 10, metric: weight))
             }

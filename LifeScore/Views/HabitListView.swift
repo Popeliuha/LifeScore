@@ -17,9 +17,9 @@ struct HabitListView: View {
         Group {
                 if habits.isEmpty && metrics.isEmpty {
                     ContentUnavailableView(
-                        tr("Немає звичок"),
+                        tr("common.noHabits"),
                         systemImage: "list.bullet",
-                        description: Text(tr("Додай першу звичку"))
+                        description: Text(tr("habits.addFirst"))
                     )
                 } else {
                     List {
@@ -51,29 +51,29 @@ struct HabitListView: View {
                                 .onDelete(perform: deleteMetrics)
                                 .onMove(perform: moveMetrics)
                             } header: {
-                                Text(tr("Показники"))
+                                Text(tr("habits.metrics"))
                             } footer: {
-                                Text(tr("Не впливають на бал"))
+                                Text(tr("habits.metricsFooter"))
                             }
                         }
                     }
                 }
             }
             .environment(\.editMode, $editMode)
-            .navigationTitle(tr("Звички та показники"))
+            .navigationTitle(tr("habits.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack {
                         // Not EditButton: its title follows the iPhone's language, not the app's.
-                        Button(editMode.isEditing ? tr("Готово") : tr("Змінити")) {
+                        Button(editMode.isEditing ? tr("common.done") : tr("common.edit")) {
                             withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                         }
                         Menu {
-                            Button(tr("Звичка"), systemImage: "checkmark.circle") {
+                            Button(tr("habits.habit"), systemImage: "checkmark.circle") {
                                 showingAddHabit = true
                             }
-                            Button(tr("Показник"), systemImage: "number") {
+                            Button(tr("habits.metric"), systemImage: "number") {
                                 showingAddMetric = true
                             }
                         } label: {

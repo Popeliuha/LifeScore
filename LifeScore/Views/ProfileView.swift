@@ -76,7 +76,7 @@ struct ProfileView: View {
                 }
             }
             }
-            .navigationTitle(tr("Профіль"))
+            .navigationTitle(tr("tab.profile"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -139,7 +139,7 @@ extension ProfileView {
     /// Streaks of 10+ days, as achievements.
     fileprivate func achievementsCard(_ streaks: [HabitStreak]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(tr("Ачівки"))
+            Text(tr("profile.achievements.title"))
                 .font(.headline)
             ForEach(streaks) { streak in
                 AchievementRow(streak: streak)
@@ -158,11 +158,11 @@ private struct AchievementRow: View {
     private var caption: String {
         let harmful = streak.habit.isHarmful
         guard streak.isOngoing else {
-            return harmful ? tr("рекорд без зриву") : tr("рекорд поспіль")
+            return harmful ? tr("profile.achievements.harmfulRecord") : tr("profile.achievements.goodRecord")
         }
-        var text = harmful ? tr("без зриву, триває") : tr("поспіль, триває")
+        var text = harmful ? tr("profile.achievements.harmfulOngoing") : tr("profile.achievements.goodOngoing")
         if streak.best > streak.current {
-            text += " · " + tr("рекорд %@", Streaks.daysText(streak.best))
+            text += " · " + tr("profile.achievements.recordSuffix", Streaks.daysText(streak.best))
         }
         return text
     }
@@ -236,8 +236,8 @@ private struct MetricSummary: View {
 
     private func comparisons(from latest: MetricEntry) -> [String] {
         let periods: [(Calendar.Component, Int, String)] = [
-            (.weekOfYear, 3, tr("тиждень тому")),
-            (.month, 7, tr("місяць тому")),
+            (.weekOfYear, 3, tr("profile.metric.weekAgo")),
+            (.month, 7, tr("profile.metric.monthAgo")),
         ]
         return periods.compactMap { component, tolerance, label in
             let target = DateHelpers.adding(component, -1, to: latest.date)
@@ -254,16 +254,16 @@ private struct MetricSummary: View {
     /// "на 1,2 кг менше, ніж тиждень тому"
     private func describe(_ difference: Double, since label: String) -> String {
         if abs(difference) < 0.005 {
-            return tr("стільки ж, як %@", label)
+            return tr("profile.metric.same", label)
         }
         let amount = MetricEntry.format(abs(difference)) + unitSuffix
         return difference > 0
-            ? tr("на %1$@ більше, ніж %2$@", amount, label)
-            : tr("на %1$@ менше, ніж %2$@", amount, label)
+            ? tr("profile.metric.more", amount, label)
+            : tr("profile.metric.less", amount, label)
     }
 
     private func dayLabel(_ date: Date) -> String {
-        if DateHelpers.isToday(date) { return tr("сьогодні") }
+        if DateHelpers.isToday(date) { return tr("common.today") }
         return date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale))
     }
 }

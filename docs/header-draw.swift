@@ -31,9 +31,9 @@ for (color, x, y) in [(c(0x6BA329, 0.42), W * 0.18, H * 0.25), (c(0xD1263D, 0.38
 // Phones fanning out on both sides, outer ones first so inner ones overlap them.
 let shots = "docs/screenshots/"
 let pairs: [(left: String, right: String)] = [
-    ("1-profile", "2-checklist"),
-    ("3-stats", "4-weight"),
-    ("5-habits", "6-profile-dark"),
+    ("1-profile", "3-checklist"),
+    ("4-year", "2-achievements"),
+    ("6-weight", "8-profile-dark"),
 ]
 let phoneH = H * 0.74
 let phoneW = phoneH * 1320 / 2868

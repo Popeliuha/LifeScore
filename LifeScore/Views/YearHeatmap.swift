@@ -94,6 +94,6 @@ struct YearHeatmap: View {
             }
         }
         .aspectRatio(CGFloat(columns) / heightInCells, contentMode: .fit)
-        .accessibilityLabel(tr("Рік по днях"))
+        .accessibilityLabel(tr("statistics.yearByDay"))
     }
 }

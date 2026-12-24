@@ -13,7 +13,7 @@ struct LanguagePickerView: View {
                 Text(verbatim: "LifeScore")
                     .font(.system(size: 44, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.lifeGreen)
-                Text(verbatim: "Обери мову · Choose your language")
+                Text(verbatim: tr("picker.title", in: .uk) + " · " + tr("picker.title", in: .en))
                     .font(.headline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -50,7 +50,7 @@ struct LanguagePickerView: View {
             Button {
                 AppLanguage.select(selection)
             } label: {
-                Text(verbatim: selection == .uk ? "Далі" : "Continue")
+                Text(verbatim: tr("picker.continue", in: selection))
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -59,7 +59,7 @@ struct LanguagePickerView: View {
             }
             .padding(.horizontal, 24)
 
-            Text(verbatim: selection == .uk ? "Мову можна змінити в Налаштуваннях." : "You can change it later in Settings.")
+            Text(verbatim: tr("picker.hint", in: selection))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 12)

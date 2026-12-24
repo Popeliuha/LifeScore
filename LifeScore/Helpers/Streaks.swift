@@ -99,17 +99,17 @@ enum Streaks {
     /// "1 день", "3 дні", "12 днів" / "1 day", "12 days".
     static func daysText(_ days: Int) -> String {
         if AppLanguage.current != .uk {
-            return tr(days == 1 ? "%lld день" : "%lld днів", days)
+            return tr(days == 1 ? "days.one" : "days.many", days)
         }
         let key: String
         let lastTwo = days % 100
         let last = days % 10
         if last == 1 && lastTwo != 11 {
-            key = "%lld день"
+            key = "days.one"
         } else if (2 ... 4).contains(last) && !(12 ... 14).contains(lastTwo) {
-            key = "%lld дні"
+            key = "days.few"
         } else {
-            key = "%lld днів"
+            key = "days.many"
         }
         return tr(key, days)
     }
