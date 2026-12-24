@@ -18,24 +18,24 @@ struct HabitFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Звичка") {
-                    TextField("Назва", text: $name)
+                Section(tr("Звичка")) {
+                    TextField(tr("Назва"), text: $name)
                     Stepper(value: $score, in: -20 ... 20) {
-                        Text("Бал: \(score)")
+                        Text(tr("Бал: %lld", score))
                     }
                 }
 
                 Section {
                     Toggle(isOn: $affectsHP) {
                         Label {
-                            Text("Впливає на HP")
+                            Text(tr("Впливає на HP"))
                         } icon: {
                             Image(systemName: score < 0 ? "heart.slash.fill" : "heart.fill")
                                 .foregroundStyle(score < 0 ? Color.lifeRed : Color.lifeGreen)
                         }
                     }
                 } footer: {
-                    Text("Бал звички додається до здоров'я (HP).")
+                    Text(tr("Бал звички додається до здоров'я (HP)."))
                 }
 
                 Section {
@@ -56,14 +56,14 @@ struct HabitFormView: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Характеристики")
+                    Text(tr("Характеристики"))
                 } footer: {
-                    Text("Бал звички додається до кожної вибраної характеристики.")
+                    Text(tr("Бал звички додається до кожної вибраної характеристики."))
                 }
 
-                Section("Попередній перегляд") {
+                Section(tr("Попередній перегляд")) {
                     HStack {
-                        Text(name.isEmpty ? "Назва" : name)
+                        Text(name.isEmpty ? tr("Назва") : name)
                         Spacer()
                         Circle()
                             .fill(score < 0 ? Color.lifeRed : Color.lifeGreen)
@@ -71,20 +71,20 @@ struct HabitFormView: View {
                     }
                 }
             }
-            .navigationTitle(isEditing ? "Редагування" : "Нова звичка")
+            .navigationTitle(isEditing ? tr("Редагування") : tr("Нова звичка"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Скасувати") { dismiss() }
+                    Button(tr("Скасувати")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Зберегти", action: save)
+                    Button(tr("Зберегти"), action: save)
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .onAppear {
                 if let habit {
-                    name = habit.name
+                    name = habit.displayName
                     score = habit.score
                     stats = Set(habit.stats)
                     affectsHP = habit.affectsHP

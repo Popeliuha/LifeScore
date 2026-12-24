@@ -7,22 +7,22 @@ struct RootView: View {
         TabView(selection: $router.selectedTab) {
             ProfileView()
                 .tabItem {
-                    Label("Профіль", systemImage: "person.crop.circle")
+                    Label(tr("Профіль"), systemImage: "person.crop.circle")
                 }
                 .tag(AppRouter.Tab.profile)
             ChecklistView()
                 .tabItem {
-                    Label("Чекліст", systemImage: "checklist")
+                    Label(tr("Чекліст"), systemImage: "checklist")
                 }
                 .tag(AppRouter.Tab.checklist)
             StatsView()
                 .tabItem {
-                    Label("Статистика", systemImage: "chart.bar.xaxis")
+                    Label(tr("Статистика"), systemImage: "chart.bar.xaxis")
                 }
                 .tag(AppRouter.Tab.stats)
             SettingsView()
                 .tabItem {
-                    Label("Налаштування", systemImage: "gearshape")
+                    Label(tr("Налаштування"), systemImage: "gearshape")
                 }
                 .tag(AppRouter.Tab.settings)
         }
@@ -31,7 +31,8 @@ struct RootView: View {
 
 /// Opens a given screen at launch, for screenshots without tapping:
 /// `xcrun simctl launch <device> com.popeliuha.lifescore -screen checklist`
-/// (or `checklist-bottom`, `habits`, `stats`, `settings`).
+/// (or `checklist-bottom`, `habits`, `stats`, `settings`, `settings-bottom`).
+/// Add `-appLanguage en` or `uk` to skip the first-launch language screen.
 /// Debug builds only; a normal launch is unaffected.
 enum DebugLaunch {
     static var screen: String? { value("screen") }

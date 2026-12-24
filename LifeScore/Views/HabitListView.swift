@@ -10,15 +10,16 @@ struct HabitListView: View {
     @State private var showingAddMetric = false
     @State private var editingHabit: Habit?
     @State private var editingMetric: Metric?
+    @State private var editMode: EditMode = .inactive
 
     /// Shown inside the Settings navigation stack.
     var body: some View {
         Group {
                 if habits.isEmpty && metrics.isEmpty {
                     ContentUnavailableView(
-                        "Немає звичок",
+                        tr("Немає звичок"),
                         systemImage: "list.bullet",
-                        description: Text("Додай першу звичку")
+                        description: Text(tr("Додай першу звичку"))
                     )
                 } else {
                     List {
@@ -50,25 +51,29 @@ struct HabitListView: View {
                                 .onDelete(perform: deleteMetrics)
                                 .onMove(perform: moveMetrics)
                             } header: {
-                                Text("Показники")
+                                Text(tr("Показники"))
                             } footer: {
-                                Text("Не впливають на бал")
+                                Text(tr("Не впливають на бал"))
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("Звички та показники")
+            .environment(\.editMode, $editMode)
+            .navigationTitle(tr("Звички та показники"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack {
-                        EditButton()
+                        // Not EditButton: its title follows the iPhone's language, not the app's.
+                        Button(editMode.isEditing ? tr("Готово") : tr("Змінити")) {
+                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        }
                         Menu {
-                            Button("Звичка", systemImage: "checkmark.circle") {
+                            Button(tr("Звичка"), systemImage: "checkmark.circle") {
                                 showingAddHabit = true
                             }
-                            Button("Показник", systemImage: "number") {
+                            Button(tr("Показник"), systemImage: "number") {
                                 showingAddMetric = true
                             }
                         } label: {
@@ -132,7 +137,7 @@ private struct HabitRow: View {
             Circle()
                 .fill(habit.isHarmful ? Color.lifeRed : Color.lifeGreen)
                 .frame(width: 10, height: 10)
-            Text(habit.name)
+            Text(habit.displayName)
             ForEach(habit.stats) { stat in
                 StatChip(stat: stat, isCompact: true)
             }
@@ -157,9 +162,9 @@ private struct MetricRow: View {
             Circle()
                 .fill(Color.purple)
                 .frame(width: 10, height: 10)
-            Text(metric.name)
+            Text(metric.displayName)
             Spacer()
-            Text(metric.unit)
+            Text(metric.displayUnit)
                 .foregroundStyle(.secondary)
         }
     }

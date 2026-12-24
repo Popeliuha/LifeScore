@@ -5,23 +5,28 @@ import SwiftData
 // older release saved.
 //
 // Rules:
-// - A released schema version is frozen: never edit its models again.
-// - Adding a property with a default value, or a new model, needs no new
-//   version: SwiftData migrates that by itself.
-// - Renaming a property, changing its type, splitting or merging models
-//   needs a new version:
-//   1. Copy the four model files into `extension SchemaV2 { ... }` and make
-//      the change there; keep the SchemaV1 copies exactly as they are.
-//   2. Add `enum SchemaV2: VersionedSchema` (version 2.0.0) below.
-//   3. Point the typealiases and `CurrentSchema` at SchemaV2.
-//   4. Add SchemaV2 to `LifeScoreMigrationPlan.schemas` and a stage
-//      `.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self)`,
+// - A released schema version is frozen: never edit its models again, not
+//   even to add a property with a default. A frozen version that no longer
+//   matches what it saved makes SwiftData reject the store as an unknown
+//   version.
+// - Any change to stored properties or models of the current schema after
+//   it has shipped (TestFlight counts) means a new version:
+//   1. Copy the current model classes, stored properties only, into a new
+//      frozen file like SchemaV1.swift (e.g. SchemaV2.swift).
+//   2. Switch Habit.swift etc. to `extension SchemaV3 { ... }` and make the
+//      change there.
+//   3. Add `enum SchemaV3: VersionedSchema` below and point the typealiases
+//      and `CurrentSchema` at it.
+//   4. Append it to `LifeScoreMigrationPlan.schemas` and add a stage:
+//      `.lightweight(fromVersion: SchemaV2.self, toVersion: SchemaV3.self)`,
 //      or `.custom(...)` when values have to be converted.
-//   5. Bump `LifeScoreBackup.currentFormat` if the export file changes.
+//   5. Install the previous build with data, then the new one over it, and
+//      check the data is still there (no backup-* store files appear).
+//   6. Bump `LifeScoreBackup.currentFormat` if the export file changes.
 
-/// The first released schema.
-enum SchemaV1: VersionedSchema {
-    static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
+/// 2.0.0: HabitCompletion.markedAt, so HP follows the order marks were made.
+enum SchemaV2: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
 
     static var models: [any PersistentModel.Type] {
         [Habit.self, HabitCompletion.self, Metric.self, MetricEntry.self]
@@ -29,7 +34,7 @@ enum SchemaV1: VersionedSchema {
 }
 
 /// The schema this build reads and writes.
-typealias CurrentSchema = SchemaV1
+typealias CurrentSchema = SchemaV2
 
 typealias Habit = CurrentSchema.Habit
 typealias HabitCompletion = CurrentSchema.HabitCompletion
@@ -38,6 +43,13 @@ typealias MetricEntry = CurrentSchema.MetricEntry
 
 /// How a store saved by any older release is brought up to CurrentSchema.
 enum LifeScoreMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self] }
+
+    static var stages: [MigrationStage] {
+        [
+            // New column with a default: old marks get distantPast and keep
+            // the old order (gains before losses within a day).
+            .lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self),
+        ]
+    }
 }

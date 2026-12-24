@@ -1,0 +1,23 @@
+{
+  "habits": [
+    { "uk": "Силові", "en": "Strength", "score": 1, "stats": ["strength"], "affectsHP": true },
+    { "uk": "Біг", "en": "Running", "score": 1, "stats": ["agility", "endurance"], "affectsHP": true },
+    { "uk": "Йога", "en": "Yoga", "score": 1, "stats": ["agility"], "affectsHP": true },
+    { "uk": "Кроки", "en": "Steps", "score": 1, "stats": ["endurance"], "affectsHP": true },
+    { "uk": "Вітаміни", "en": "Vitamins", "score": 1, "stats": [], "affectsHP": true },
+    { "uk": "Навчання", "en": "Studying", "score": 1, "stats": ["intelligence"], "affectsHP": false },
+    { "uk": "Ін. мова", "en": "Languages", "score": 1, "stats": ["intelligence"], "affectsHP": false },
+    { "uk": "Медитація", "en": "Meditation", "score": 1, "stats": ["intelligence"], "affectsHP": false },
+    { "uk": "Книги", "en": "Reading", "score": 1, "stats": ["charisma"], "affectsHP": false },
+    { "uk": "Кава", "en": "Coffee", "score": -1, "stats": [], "affectsHP": true },
+    { "uk": "Сіги", "en": "Smoking", "score": -1, "stats": [], "affectsHP": true },
+    { "uk": "Алкоголь", "en": "Alcohol", "score": -1, "stats": [], "affectsHP": true },
+    { "uk": "Нерви", "en": "Stress", "score": -1, "stats": ["charisma"], "affectsHP": false },
+    { "uk": "Цукор", "en": "Sugar", "score": -1, "stats": ["charisma"], "affectsHP": true },
+    { "uk": "Глютен", "en": "Gluten", "score": -1, "stats": ["charisma"], "affectsHP": true },
+    { "uk": "Молочка", "en": "Dairy", "score": -1, "stats": ["charisma"], "affectsHP": true }
+  ],
+  "metrics": [
+    { "uk": "Вага", "en": "Weight", "unitUk": "кг", "unitEn": "kg" }
+  ]
+}

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV1 {
+extension SchemaV2 {
     /// The value of a metric on one day.
     @Model
     final class MetricEntry {
@@ -11,7 +11,7 @@ extension SchemaV1 {
 
         /// "72,5", "73": up to two decimals, no thousands separator.
         static func format(_ value: Double) -> String {
-            value.formatted(.number.precision(.fractionLength(0 ... 2)).grouping(.never))
+            value.formatted(.number.precision(.fractionLength(0 ... 2)).grouping(.never).locale(AppLanguage.current.locale))
         }
 
         init(date: Date, value: Double, metric: Metric? = nil) {

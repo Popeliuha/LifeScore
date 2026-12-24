@@ -12,8 +12,8 @@ struct StatsView: View {
 
         var title: String {
             switch self {
-            case .month: "Місяць"
-            case .year: "Рік"
+            case .month: tr("Місяць")
+            case .year: tr("Рік")
             }
         }
     }
@@ -41,27 +41,25 @@ struct StatsView: View {
     /// Direction of the last period change, for the slide animation.
     @State private var movingForward = true
 
-    private var selectedHabit: Habit? {
-        switch subject {
-        case .habit(let id): habits.first { $0.persistentModelID == id }
-        case .metric: nil
-        case nil:
-            if let name = DebugLaunch.value("statsSubject") {
-                habits.first { $0.name == name }
-            } else {
-                habits.first
-            }
+    /// Until the user picks something: the first metric (weight), or the
+    /// first habit when there are no metrics.
+    private var defaultSubject: Subject? {
+        if let name = DebugLaunch.value("statsSubject") {
+            if let habit = habits.first(where: { $0.name == name }) { return .habit(habit.persistentModelID) }
+            if let metric = metrics.first(where: { $0.name == name }) { return .metric(metric.persistentModelID) }
         }
+        if let metric = metrics.first { return .metric(metric.persistentModelID) }
+        return habits.first.map { .habit($0.persistentModelID) }
+    }
+
+    private var selectedHabit: Habit? {
+        guard case .habit(let id) = subject ?? defaultSubject else { return nil }
+        return habits.first { $0.persistentModelID == id }
     }
 
     private var selectedMetric: Metric? {
-        if case .metric(let id) = subject {
-            return metrics.first { $0.persistentModelID == id }
-        }
-        if subject == nil, let name = DebugLaunch.value("statsSubject") {
-            return metrics.first { $0.name == name }
-        }
-        return nil
+        guard case .metric(let id) = subject ?? defaultSubject else { return nil }
+        return metrics.first { $0.persistentModelID == id }
     }
 
     /// Days of the month, or first days of the months of the year.
@@ -94,7 +92,7 @@ struct StatsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    Picker("Період", selection: $period) {
+                    Picker(tr("Період"), selection: $period) {
                         ForEach(Period.allCases) { period in
                             Text(period.title).tag(period)
                         }
@@ -111,7 +109,7 @@ struct StatsView: View {
                             } else if let metric = selectedMetric {
                                 metricSection(metric)
                             } else {
-                                ContentUnavailableView("Немає звичок", systemImage: "chart.bar")
+                                ContentUnavailableView(tr("Немає звичок"), systemImage: "chart.bar")
                             }
                         }
                         .id(periodKey)
@@ -125,7 +123,7 @@ struct StatsView: View {
                 .padding()
             }
             .simultaneousGesture(periodSwipe)
-            .navigationTitle("Статистика")
+            .navigationTitle(tr("Статистика"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -176,15 +174,15 @@ struct StatsView: View {
 
     private var subjectPicker: some View {
         Menu {
-            Section("Звички") {
+            Section(tr("Звички")) {
                 ForEach(habits) { habit in
-                    Button(habit.name) { subject = .habit(habit.persistentModelID) }
+                    Button(habit.displayName) { subject = .habit(habit.persistentModelID) }
                 }
             }
             if !metrics.isEmpty {
-                Section("Показники") {
+                Section(tr("Показники")) {
                     ForEach(metrics) { metric in
-                        Button(metric.name) { subject = .metric(metric.persistentModelID) }
+                        Button(metric.displayName) { subject = .metric(metric.persistentModelID) }
                     }
                 }
             }
@@ -192,10 +190,10 @@ struct StatsView: View {
             HStack(spacing: 10) {
                 if let habit = selectedHabit {
                     HabitDot(colors: habit.dotColors, size: 10)
-                    Text(habit.name)
+                    Text(habit.displayName)
                 } else if let metric = selectedMetric {
                     HabitDot(colors: [Metric.dotColor], size: 10)
-                    Text(metric.name)
+                    Text(metric.displayName)
                 }
                 Spacer()
                 Image(systemName: "chevron.up.chevron.down")
@@ -236,7 +234,7 @@ struct StatsView: View {
             chartCard(isEmpty: total == 0) {
                 if period == .month {
                     Chart(points) { point in
-                        BarMark(x: .value("День", point.day), y: .value("Разів", point.value), width: .fixed(6))
+                        BarMark(x: .value(tr("День"), point.day), y: .value(tr("Разів"), point.value), width: .fixed(6))
                             .foregroundStyle(color.gradient)
                             .cornerRadius(3)
                     }
@@ -245,7 +243,7 @@ struct StatsView: View {
                     .chartYAxis { countAxis }
                 } else {
                     Chart(points) { point in
-                        BarMark(x: .value("Місяць", point.label), y: .value("Разів", point.value))
+                        BarMark(x: .value(tr("Місяць"), point.label), y: .value(tr("Разів"), point.value))
                             .foregroundStyle(color.gradient)
                             .cornerRadius(4)
                     }
@@ -255,11 +253,11 @@ struct StatsView: View {
             }
 
             summaryCard {
-                summaryRow("Разом", "\(total)")
-                summaryRow("Днів з відміткою", "\(activeDays) з \(elapsedDays)")
-                summaryRow("Вплив на бал", signed(total * habit.score))
+                summaryRow(tr("Разом"), "\(total)")
+                summaryRow(tr("Днів з відміткою"), tr("%1$lld з %2$lld", activeDays, elapsedDays))
+                summaryRow(tr("Вплив на бал"), signed(total * habit.score))
                 if period == .year, let best = points.max(by: { $0.value < $1.value }), best.value > 0 {
-                    summaryRow(habit.isHarmful ? "Найгірший місяць" : "Найкращий місяць", "\(best.label) · \(Int(best.value))")
+                    summaryRow(habit.isHarmful ? tr("Найгірший місяць") : tr("Найкращий місяць"), "\(best.label) · \(Int(best.value))")
                 }
             }
         }
@@ -300,14 +298,14 @@ struct StatsView: View {
     private func metricSection(_ metric: Metric) -> some View {
         let points = metricPoints(metric)
         let values = points.map(\.value)
-        let unit = metric.unit.isEmpty ? "" : " \(metric.unit)"
+        let unit = metric.unit.isEmpty ? "" : " \(metric.displayUnit)"
 
         return VStack(spacing: 20) {
             chartCard(isEmpty: points.isEmpty) {
                 if period == .month {
                     Chart(points) { point in
-                        LineMark(x: .value("День", point.day), y: .value(metric.name, point.value))
-                        PointMark(x: .value("День", point.day), y: .value(metric.name, point.value))
+                        LineMark(x: .value(tr("День"), point.day), y: .value(metric.displayName, point.value))
+                        PointMark(x: .value(tr("День"), point.day), y: .value(metric.displayName, point.value))
                     }
                     .foregroundStyle(Metric.dotColor)
                     .chartXAxis { dayAxis }
@@ -315,8 +313,8 @@ struct StatsView: View {
                     .chartYScale(domain: .automatic(includesZero: false))
                 } else {
                     Chart(points) { point in
-                        LineMark(x: .value("Місяць", point.label), y: .value(metric.name, point.value))
-                        PointMark(x: .value("Місяць", point.label), y: .value(metric.name, point.value))
+                        LineMark(x: .value(tr("Місяць"), point.label), y: .value(metric.displayName, point.value))
+                        PointMark(x: .value(tr("Місяць"), point.label), y: .value(metric.displayName, point.value))
                     }
                     .foregroundStyle(Metric.dotColor)
                     .chartXScale(domain: buckets.indices.map(label(for:)))
@@ -328,12 +326,12 @@ struct StatsView: View {
             if let first = values.first, let last = values.last,
                let low = values.min(), let high = values.max() {
                 summaryCard {
-                    summaryRow("Мінімум", MetricEntry.format(low) + unit)
-                    summaryRow("Середнє", MetricEntry.format(values.reduce(0, +) / Double(values.count)) + unit)
-                    summaryRow("Максимум", MetricEntry.format(high) + unit)
+                    summaryRow(tr("Мінімум"), MetricEntry.format(low) + unit)
+                    summaryRow(tr("Середнє"), MetricEntry.format(values.reduce(0, +) / Double(values.count)) + unit)
+                    summaryRow(tr("Максимум"), MetricEntry.format(high) + unit)
                     if values.count > 1 {
                         let change = last - first
-                        summaryRow("Зміна за період", (change > 0 ? "+" : change < 0 ? "−" : "") + MetricEntry.format(abs(change)) + unit)
+                        summaryRow(tr("Зміна за період"), (change > 0 ? "+" : change < 0 ? "−" : "") + MetricEntry.format(abs(change)) + unit)
                     }
                 }
             }
@@ -376,7 +374,7 @@ struct StatsView: View {
             .frame(height: 240)
             .overlay {
                 if isEmpty {
-                    Text("Немає даних за цей період")
+                    Text(tr("Немає даних за цей період"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 12)

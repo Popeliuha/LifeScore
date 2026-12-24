@@ -45,51 +45,51 @@ struct ChecklistView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .alert(
-                countTarget?.habit.name ?? "",
+                countTarget?.habit.displayName ?? "",
                 isPresented: Binding(
                     get: { countTarget != nil },
                     set: { if !$0 { countTarget = nil } }
                 ),
                 presenting: countTarget
             ) { target in
-                TextField("Кількість", text: $countInput)
+                TextField(tr("Кількість"), text: $countInput)
                     .keyboardType(.numberPad)
-                Button("Скасувати", role: .cancel) {}
-                Button("Зберегти") {
+                Button(tr("Скасувати"), role: .cancel) {}
+                Button(tr("Зберегти")) {
                     if let value = Int(countInput.trimmingCharacters(in: .whitespaces)) {
                         setCount(value, habit: target.habit, day: target.day)
                     }
                 }
             } message: { _ in
-                Text("Скільки разів за день (0 — прибрати)")
+                Text(tr("Скільки разів за день (0 — прибрати)"))
             }
             .alert(
-                metricTarget?.metric.name ?? "",
+                metricTarget?.metric.displayName ?? "",
                 isPresented: Binding(
                     get: { metricTarget != nil },
                     set: { if !$0 { metricTarget = nil } }
                 ),
                 presenting: metricTarget
             ) { target in
-                TextField(target.metric.unit.isEmpty ? "Значення" : target.metric.unit, text: $metricInput)
+                TextField(target.metric.unit.isEmpty ? tr("Значення") : target.metric.displayUnit, text: $metricInput)
                     .keyboardType(.decimalPad)
-                Button("Скасувати", role: .cancel) {}
-                Button("Зберегти") {
+                Button(tr("Скасувати"), role: .cancel) {}
+                Button(tr("Зберегти")) {
                     saveMetricInput(for: target)
                 }
             } message: { _ in
-                Text("Порожнє поле — прибрати значення")
+                Text(tr("Порожнє поле — прибрати значення"))
             }
         }
     }
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("Немає звичок", systemImage: "star")
+            Label(tr("Немає звичок"), systemImage: "star")
         } description: {
-            Text("Звички додаються в Налаштуваннях")
+            Text(tr("Звички додаються в Налаштуваннях"))
         } actions: {
-            Button("Перейти до налаштувань") {
+            Button(tr("Перейти до налаштувань")) {
                 AppRouter.shared.selectedTab = .settings
             }
         }
@@ -158,13 +158,14 @@ struct ChecklistView: View {
             Color.clear.frame(width: nameColumnWidth, height: 1)
             ForEach(days, id: \.self) { day in
                 let isToday = DateHelpers.isToday(day)
+                let isFuture = DateHelpers.isFuture(day)
                 VStack(spacing: 3) {
                     Text(DateHelpers.weekdayShort(day))
                         .font(.caption2)
                         .foregroundStyle(isToday ? Color.accentColor : .secondary)
                     Text(DateHelpers.dayNumber(day))
                         .font(.subheadline.weight(isToday ? .bold : .regular))
-                        .foregroundStyle(isToday ? Color.white : .primary)
+                        .foregroundStyle(isToday ? Color.white : isFuture ? Color.secondary : Color.primary)
                         .frame(width: 28, height: 28)
                         .background {
                             if isToday { Circle().fill(Color.accentColor) }
@@ -178,7 +179,7 @@ struct ChecklistView: View {
 
     private func habitRow(_ habit: Habit, cellWidth: CGFloat) -> some View {
         HStack(spacing: 0) {
-            rowTitle(habit.name, dotColors: habit.dotColors)
+            rowTitle(habit.displayName, dotColors: habit.dotColors)
             ForEach(days, id: \.self) { day in
                 habitToggle(habit: habit, day: day)
                     .frame(width: cellWidth, height: rowHeight)
@@ -189,7 +190,7 @@ struct ChecklistView: View {
 
     private func metricRow(_ metric: Metric, cellWidth: CGFloat) -> some View {
         HStack(spacing: 0) {
-            rowTitle(metric.unit.isEmpty ? metric.name : "\(metric.name), \(metric.unit)", dotColors: [Metric.dotColor])
+            rowTitle(metric.unit.isEmpty ? metric.displayName : "\(metric.displayName), \(metric.displayUnit)", dotColors: [Metric.dotColor])
             ForEach(days, id: \.self) { day in
                 metricCell(metric: metric, day: day)
                     .frame(width: cellWidth, height: rowHeight)
@@ -220,6 +221,7 @@ struct ChecklistView: View {
     private func habitToggle(habit: Habit, day: Date) -> some View {
         let count = completion(habit: habit, day: day)?.count ?? 0
         let color: Color = habit.isHarmful ? .lifeRed : .lifeGreen
+        let isFuture = DateHelpers.isFuture(day)
 
         return ZStack {
             Circle()
@@ -241,12 +243,16 @@ struct ChecklistView: View {
                 }
             }
         }
+        // Future days: same colour, just faded, and they ignore taps.
+        .opacity(isFuture ? 0.3 : 1)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .onTapGesture {
+            guard !isFuture else { return }
             setCount(count > 0 ? 0 : 1, habit: habit, day: day)
         }
         .onLongPressGesture(minimumDuration: 0.4) {
+            guard !isFuture else { return }
             countInput = count > 0 ? String(count) : ""
             countTarget = CountTarget(habit: habit, day: day)
         }
@@ -256,6 +262,7 @@ struct ChecklistView: View {
     /// Shows the day's value; tap asks for a new one.
     private func metricCell(metric: Metric, day: Date) -> some View {
         let value = entry(metric: metric, day: day)?.value
+        let isFuture = DateHelpers.isFuture(day)
 
         return Text(value.map(MetricEntry.format) ?? "–")
             .font(.system(size: 13, weight: value == nil ? .regular : .semibold, design: .rounded))
@@ -263,9 +270,11 @@ struct ChecklistView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(value == nil ? Color.secondary.opacity(0.5) : Color.blue)
+            .opacity(isFuture ? 0.5 : 1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture {
+                guard !isFuture else { return }
                 metricInput = value.map(MetricEntry.format) ?? ""
                 metricTarget = MetricTarget(metric: metric, day: day)
             }
@@ -340,6 +349,7 @@ struct ChecklistView: View {
                 modelContext.delete(existing)
             } else {
                 existing.count = newCount
+                existing.markedAt = Date()
             }
         } else if newCount > 0 {
             modelContext.insert(

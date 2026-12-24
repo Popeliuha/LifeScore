@@ -7,6 +7,8 @@
 ```
 LifeScore/
 ├── LifeScoreApp.swift                # Точка входу, SwiftData контейнер
+├── DefaultHabits.json                # Стандартні звички й показники українською та англійською
+├── en.lproj/App.strings              # Англійські тексти інтерфейсу (ключ — український текст)
 ├── Models/
 │   ├── Schema.swift                  # Версії схеми даних (SchemaV1), план міграцій, правила змін
 │   ├── Habit.swift                   # Звичка: назва, бал, порядок
@@ -17,8 +19,9 @@ LifeScore/
 ├── Views/
 │   ├── RootView.swift                # Вкладки: Профіль, Чекліст, Статистика, Налаштування
 │   ├── ProfileView.swift             # Лайфскор, HP, вага, характеристики
-│   ├── SettingsView.swift            # Налаштування: звички та показники, нагадування, тема, експорт/імпорт
+│   ├── SettingsView.swift            # Налаштування: звички та показники, нагадування, мова, тема, експорт/імпорт
 │   ├── StatsView.swift               # Статистика: діаграма звички чи показника за місяць / рік
+│   ├── LanguagePickerView.swift      # Вибір мови при першому запуску
 │   ├── ActivityView.swift            # Системне меню «Поділитися» (для експорту)
 │   ├── HabitDot.swift                # Кольорова крапка звички (кольори категорій)
 │   ├── ChecklistView.swift           # Чекліст: тиждень, звички × дні, свайп між тижнями
@@ -28,6 +31,8 @@ LifeScore/
 │   ├── HabitFormView.swift           # Форма додавання/редагування звички
 │   └── MetricFormView.swift          # Форма додавання/редагування показника
 ├── Helpers/
+│   ├── Localization.swift            # Мова апки (uk/en), tr() для перекладу
+│   ├── DefaultContent.swift          # Читає DefaultHabits.json, перекладає назви стандартних звичок
 │   ├── Backup.swift                  # Експорт/імпорт усіх даних у JSON
 │   ├── Reminder.swift                # Локальне щоденне сповіщення
 │   ├── AppRouter.swift               # Відкрита вкладка; тап по сповіщенню → Чекліст
@@ -70,3 +75,9 @@ xcodebuild -project LifeScore.xcodeproj -scheme LifeScore -sdk iphoneos -destina
 Публікація покроково, тексти для сторінки й скріншоти: [docs/AppStore.md](docs/AppStore.md).
 Політика приватності: [docs/privacy.md](docs/privacy.md).
 Скріншоти для App Store (6,3", 1206×2622): [docs/screenshots/1206x2622/](docs/screenshots/1206x2622/).
+
+## Мови
+
+Апка українською та англійською; мова обирається при першому запуску й перемикається в Налаштуваннях.
+Новий текст в інтерфейсі пишемо як `tr("Український текст")` і додаємо переклад у `LifeScore/en.lproj/App.strings`
+(для чисел — `tr("Бал: %lld", score)`). Голий `Text("…")` не перекладеться.

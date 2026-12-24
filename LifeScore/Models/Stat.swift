@@ -13,11 +13,11 @@ enum Stat: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .strength: "Сила"
-        case .agility: "Спритність"
-        case .intelligence: "Інтелект"
-        case .charisma: "Харизма"
-        case .endurance: "Витривалість"
+        case .strength: tr("Сила")
+        case .agility: tr("Спритність")
+        case .intelligence: tr("Інтелект")
+        case .charisma: tr("Харизма")
+        case .endurance: tr("Витривалість")
         }
     }
 

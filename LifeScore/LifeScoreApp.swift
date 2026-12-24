@@ -5,6 +5,8 @@ import SwiftData
 struct LifeScoreApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @AppStorage("darkMode") private var darkMode = false
+    /// "" until the first-launch language screen is answered.
+    @AppStorage(AppLanguage.storageKey) private var appLanguage = ""
     let container: ModelContainer
 
     init() {
@@ -110,8 +112,16 @@ struct LifeScoreApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .preferredColorScheme(darkMode ? .dark : .light)
+            Group {
+                if AppLanguage(rawValue: appLanguage) == nil {
+                    LanguagePickerView()
+                } else {
+                    // A new identity redraws every screen in the new language.
+                    RootView().id(appLanguage)
+                }
+            }
+            .environment(\.locale, AppLanguage.current.locale)
+            .preferredColorScheme(darkMode ? .dark : .light)
         }
         .modelContainer(container)
     }
@@ -154,43 +164,18 @@ struct LifeScoreApp: App {
         }
     }
 
-    private struct HabitPreset {
-        let name: String
-        let score: Int
-        let stats: [Stat]
-        let affectsHP: Bool
-    }
-
-    /// The starting habit set, created on the first launch only.
-    private static let habitPresets: [HabitPreset] = [
-        HabitPreset(name: "Силові", score: 1, stats: [.strength], affectsHP: true),
-        HabitPreset(name: "Біг", score: 1, stats: [.agility, .endurance], affectsHP: true),
-        HabitPreset(name: "Йога", score: 1, stats: [.agility], affectsHP: true),
-        HabitPreset(name: "Кроки", score: 1, stats: [.endurance], affectsHP: true),
-        HabitPreset(name: "Вітаміни", score: 1, stats: [], affectsHP: true),
-        HabitPreset(name: "Навчання", score: 1, stats: [.intelligence], affectsHP: false),
-        HabitPreset(name: "Ін. мова", score: 1, stats: [.intelligence], affectsHP: false),
-        HabitPreset(name: "Медитація", score: 1, stats: [.intelligence], affectsHP: false),
-        HabitPreset(name: "Книги", score: 1, stats: [.charisma], affectsHP: false),
-        HabitPreset(name: "Кава", score: -1, stats: [], affectsHP: true),
-        HabitPreset(name: "Сіги", score: -1, stats: [], affectsHP: true),
-        HabitPreset(name: "Алкоголь", score: -1, stats: [], affectsHP: true),
-        HabitPreset(name: "Нерви", score: -1, stats: [.charisma], affectsHP: false),
-        HabitPreset(name: "Цукор", score: -1, stats: [.charisma], affectsHP: true),
-        HabitPreset(name: "Глютен", score: -1, stats: [.charisma], affectsHP: true),
-        HabitPreset(name: "Молочка", score: -1, stats: [.charisma], affectsHP: true),
-    ]
-
     private static func seedDefaultHabits(context: ModelContext) {
         let existingCount = (try? context.fetchCount(FetchDescriptor<Habit>())) ?? 0
         guard existingCount == 0 else { return }
 
-        for (index, preset) in habitPresets.enumerated() {
+        // Stored by their Ukrainian names; shown in the app's language
+        // through the same pairs (Habit.displayName).
+        for (index, preset) in DefaultContent.shared.habits.enumerated() {
             context.insert(Habit(
-                name: preset.name,
+                name: preset.uk,
                 score: preset.score,
                 displayOrder: index,
-                stats: preset.stats,
+                stats: preset.stats.compactMap(Stat.init(rawValue:)),
                 affectsHP: preset.affectsHP
             ))
         }
@@ -205,7 +190,9 @@ struct LifeScoreApp: App {
 
         let existingCount = (try? context.fetchCount(FetchDescriptor<Metric>())) ?? 0
         if existingCount == 0 {
-            context.insert(Metric(name: "Вага", unit: "кг", displayOrder: 0))
+            for (index, preset) in DefaultContent.shared.metrics.enumerated() {
+                context.insert(Metric(name: preset.uk, unit: preset.unitUk, displayOrder: index))
+            }
             try? context.save()
         }
         UserDefaults.standard.set(true, forKey: flag)

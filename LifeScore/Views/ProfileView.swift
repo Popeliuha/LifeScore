@@ -8,30 +8,29 @@ struct ProfileView: View {
 
     private let startingHP = 10
 
-    /// Replays HP day by day over habits marked "affects HP". The maximum
-    /// grows whenever HP goes past it and never shrinks. Within a day gains
-    /// count before losses, so a run and two cigarettes on 10/10 give 9/11.
+    /// Replays HP mark by mark over habits marked "affects HP": days in
+    /// order, and within a day in the order the marks were made. The maximum
+    /// grows whenever HP goes past it and never shrinks: on 9/10, a
+    /// cigarette then two runs give 8/10 → 10/10, two runs then a cigarette
+    /// 11/11 → 10/11. Marks with the same time (older data) count gains first.
     /// HP can go below 0; the bar then stays empty.
     private var health: (current: Int, max: Int) {
-        var days: [Date: (gain: Int, loss: Int)] = [:]
-        for completion in completions {
-            guard let habit = completion.habit, habit.affectsHP else { continue }
-            let points = habit.score * completion.count
-            let day = DateHelpers.startOfDay(completion.date)
-            if points > 0 {
-                days[day, default: (0, 0)].gain += points
-            } else {
-                days[day, default: (0, 0)].loss += points
+        let marks = completions
+            .compactMap { completion -> (day: Date, at: Date, points: Int)? in
+                guard let habit = completion.habit, habit.affectsHP else { return nil }
+                return (DateHelpers.startOfDay(completion.date), completion.markedAt, habit.score * completion.count)
             }
-        }
+            .sorted { a, b in
+                if a.day != b.day { return a.day < b.day }
+                if a.at != b.at { return a.at < b.at }
+                return a.points > b.points
+            }
 
         var current = startingHP
         var maxHP = startingHP
-        for day in days.keys.sorted() {
-            let change = days[day]!
-            current += change.gain
+        for mark in marks {
+            current += mark.points
             maxHP = max(maxHP, current)
-            current += change.loss
         }
         return (current, maxHP)
     }
@@ -62,25 +61,25 @@ struct ProfileView: View {
                 }
                 .padding()
             }
-            .navigationTitle("Профіль")
+            .navigationTitle(tr("Профіль"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
 
-    /// Green above half, yellow at half or below, red and crossed out at 0 or below.
+    /// Pixel heart: red above half, yellow at half or below, poisoned at 0 or below.
     private func heartIcon(current: Int, max: Int) -> some View {
         let fraction = max > 0 ? Double(current) / Double(max) : 0
-        let isEmpty = current <= 0
-        let color: Color = isEmpty ? .lifeRed : (fraction > 0.5 ? .lifeGreen : .yellow)
-        return Image(systemName: isEmpty ? "heart.slash.fill" : "heart.fill")
-            .foregroundStyle(color)
+        if current <= 0 { return PixelHeart(look: .poisoned) }
+        return PixelHeart(look: .healthy(fraction > 0.5
+            ? Color(red: 0.88, green: 0.13, blue: 0.15)
+            : Color(red: 1.0, green: 0.8, blue: 0.1)))
     }
 
     private var healthCard: some View {
         let hp = health
 
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center) {
                 HStack(spacing: 8) {
                     heartIcon(current: hp.current, max: hp.max)
                     Text("HP")
@@ -93,11 +92,7 @@ struct ProfileView: View {
                     .monospacedDigit()
                     .foregroundStyle(hp.current < 0 ? Color.lifeRed : Color.primary)
             }
-            ProgressBar(
-                fraction: hp.max > 0 ? Double(hp.current) / Double(hp.max) : 0,
-                color: .yellow,
-                height: 14
-            )
+            PixelBar(fraction: hp.max > 0 ? Double(hp.current) / Double(hp.max) : 0)
         }
         .padding()
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
@@ -131,7 +126,7 @@ struct ProfileView: View {
 private struct MetricSummary: View {
     let metric: Metric
 
-    private var unitSuffix: String { metric.unit.isEmpty ? "" : " \(metric.unit)" }
+    private var unitSuffix: String { metric.unit.isEmpty ? "" : " \(metric.displayUnit)" }
 
     var body: some View {
         let latest = metric.entries.max { $0.date < $1.date }
@@ -141,7 +136,7 @@ private struct MetricSummary: View {
                 Circle()
                     .fill(Color.purple)
                     .frame(width: 8, height: 8)
-                Text(metric.name)
+                Text(metric.displayName)
                     .font(.headline)
                 Spacer()
                 if let latest {
@@ -172,8 +167,8 @@ private struct MetricSummary: View {
 
     private func comparisons(from latest: MetricEntry) -> [String] {
         let periods: [(Calendar.Component, Int, String)] = [
-            (.weekOfYear, 3, "тиждень тому"),
-            (.month, 7, "місяць тому"),
+            (.weekOfYear, 3, tr("тиждень тому")),
+            (.month, 7, tr("місяць тому")),
         ]
         return periods.compactMap { component, tolerance, label in
             let target = DateHelpers.adding(component, -1, to: latest.date)
@@ -190,15 +185,17 @@ private struct MetricSummary: View {
     /// "на 1,2 кг менше, ніж тиждень тому"
     private func describe(_ difference: Double, since label: String) -> String {
         if abs(difference) < 0.005 {
-            return "стільки ж, як \(label)"
+            return tr("стільки ж, як %@", label)
         }
         let amount = MetricEntry.format(abs(difference)) + unitSuffix
-        return "на \(amount) \(difference > 0 ? "більше" : "менше"), ніж \(label)"
+        return difference > 0
+            ? tr("на %1$@ більше, ніж %2$@", amount, label)
+            : tr("на %1$@ менше, ніж %2$@", amount, label)
     }
 
     private func dayLabel(_ date: Date) -> String {
-        if DateHelpers.isToday(date) { return "сьогодні" }
-        return date.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "uk_UA")))
+        if DateHelpers.isToday(date) { return tr("сьогодні") }
+        return date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale))
     }
 }
 
@@ -215,25 +212,5 @@ private struct StatRow: View {
                 .fontDesign(.rounded)
                 .monospacedDigit()
         }
-    }
-}
-
-private struct ProgressBar: View {
-    let fraction: Double
-    let color: Color
-    let height: CGFloat
-
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(color.opacity(0.18))
-                Capsule()
-                    .fill(color)
-                    .frame(width: geometry.size.width * min(max(fraction, 0), 1))
-            }
-        }
-        .frame(height: height)
-        .animation(.easeOut, value: fraction)
     }
 }

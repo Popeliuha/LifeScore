@@ -17,29 +17,29 @@ struct MetricFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Назва", text: $name)
-                    TextField("Одиниця (кг, год…)", text: $unit)
+                    TextField(tr("Назва"), text: $name)
+                    TextField(tr("Одиниця (кг, год…)"), text: $unit)
                 } header: {
-                    Text("Показник")
+                    Text(tr("Показник"))
                 } footer: {
-                    Text("Одне число на день. На бал не впливає.")
+                    Text(tr("Одне число на день. На бал не впливає."))
                 }
             }
-            .navigationTitle(isEditing ? "Редагування" : "Новий показник")
+            .navigationTitle(isEditing ? tr("Редагування") : tr("Новий показник"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Скасувати") { dismiss() }
+                    Button(tr("Скасувати")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Зберегти", action: save)
+                    Button(tr("Зберегти"), action: save)
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .onAppear {
                 if let metric {
-                    name = metric.name
-                    unit = metric.unit
+                    name = metric.displayName
+                    unit = metric.displayUnit
                 }
             }
         }

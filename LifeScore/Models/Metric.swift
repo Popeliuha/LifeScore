@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV1 {
+extension SchemaV2 {
     /// A number tracked once a day (body weight, sleep hours…) that does not
     /// count towards the life score.
     @Model

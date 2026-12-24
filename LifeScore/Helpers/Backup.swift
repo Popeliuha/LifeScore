@@ -33,6 +33,8 @@ struct LifeScoreBackup: Codable {
     struct CompletionRecord: Codable {
         var day: String
         var count: Int
+        /// Order of marks within a day (HP). Missing in older files.
+        var markedAt: Date?
     }
 
     struct MetricRecord: Codable {
@@ -57,8 +59,8 @@ enum BackupError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unreadable: "Це не файл LifeScore або він пошкоджений."
-        case .newerFormat: "Файл зроблено новішою версією LifeScore. Онови апку й спробуй ще раз."
+        case .unreadable: tr("Це не файл LifeScore або він пошкоджений.")
+        case .newerFormat: tr("Файл зроблено новішою версією LifeScore. Онови апку й спробуй ще раз.")
         }
     }
 }
@@ -100,7 +102,7 @@ enum Backup {
                     affectsHP: habit.affectsHP,
                     completions: habit.completions
                         .sorted { $0.date < $1.date }
-                        .map { .init(day: dayString($0.date), count: $0.count) }
+                        .map { .init(day: dayString($0.date), count: $0.count, markedAt: $0.markedAt) }
                 )
             },
             metrics: metrics.map { metric in
@@ -185,7 +187,9 @@ enum Backup {
             context.insert(habit)
             for mark in record.completions {
                 guard let day = date(fromDay: mark.day), mark.count > 0 else { continue }
-                context.insert(HabitCompletion(date: day, count: mark.count, habit: habit))
+                context.insert(HabitCompletion(
+                    date: day, count: mark.count, habit: habit, markedAt: mark.markedAt ?? .distantPast
+                ))
             }
         }
 

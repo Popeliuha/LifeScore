@@ -3,7 +3,7 @@ import Foundation
 enum DateHelpers {
     private static var calendar: Calendar {
         var cal = Calendar.current
-        cal.locale = Locale(identifier: "uk_UA")
+        cal.locale = locale
         return cal
     }
 
@@ -11,7 +11,13 @@ enum DateHelpers {
         calendar.startOfDay(for: date)
     }
 
-    private static let ukrainian = Locale(identifier: "uk_UA")
+    /// A day after today: nothing can be marked on it yet.
+    static func isFuture(_ date: Date) -> Bool {
+        startOfDay(date) > startOfDay(Date())
+    }
+
+    /// Month and weekday names follow the app's language.
+    private static var locale: Locale { AppLanguage.current.locale }
 
     /// Monday of the week containing `date`.
     static func startOfWeek(_ date: Date) -> Date {
@@ -42,17 +48,17 @@ enum DateHelpers {
     static func weekTitle(startingAt weekStart: Date) -> String {
         let weekEnd = calendar.date(byAdding: .day, value: 6, to: weekStart) ?? weekStart
         let formatter = DateIntervalFormatter()
-        formatter.locale = ukrainian
+        formatter.locale = locale
         formatter.calendar = calendar
         let sameMonth = calendar.isDate(weekStart, equalTo: weekEnd, toGranularity: .month)
         formatter.dateTemplate = sameMonth ? "dMMMMy" : "dMMMy"
         return formatter.string(from: weekStart, to: weekEnd)
     }
 
-    /// "пн", "вт", …
+    /// "пн", "вт", … / "Mo", "Tu", …
     static func weekdayShort(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = ukrainian
+        formatter.locale = locale
         formatter.setLocalizedDateFormatFromTemplate("EEEEEE")
         return formatter.string(from: date)
     }
@@ -79,9 +85,9 @@ enum DateHelpers {
     /// "Грудень 2026"
     static func monthTitle(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = ukrainian
+        formatter.locale = locale
         formatter.dateFormat = "LLLL yyyy"
-        return formatter.string(from: date).capitalized(with: ukrainian)
+        return formatter.string(from: date).capitalized(with: locale)
     }
 
     /// "2026"
@@ -92,7 +98,7 @@ enum DateHelpers {
     /// "січ", "лют", … always three letters, to fit twelve on a phone axis.
     static func monthShort(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = ukrainian
+        formatter.locale = locale
         formatter.dateFormat = "LLLL"
         return String(formatter.string(from: date).prefix(3))
     }

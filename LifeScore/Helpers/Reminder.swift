@@ -22,7 +22,7 @@ enum Reminder {
 
         let content = UNMutableNotificationContent()
         content.title = "LifeScore"
-        content.body = "Як пройшов день? Відміть звички й вагу."
+        content.body = tr("Як пройшов день? Відміть звички й вагу.")
         content.sound = .default
 
         var time = DateComponents()
