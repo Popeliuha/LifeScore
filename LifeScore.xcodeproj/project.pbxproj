@@ -314,6 +314,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "LifeScore читає вагу й кроки, щоб самому заповнювати «Вагу» і відмічати «Кроки». Нічого не покидає телефон.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "LifeScore нічого не записує в «Здоров'я»: вага й кроки лише читаються і не покидають телефон.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -344,6 +345,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "LifeScore читає вагу й кроки, щоб самому заповнювати «Вагу» і відмічати «Кроки». Нічого не покидає телефон.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "LifeScore нічого не записує в «Здоров'я»: вага й кроки лише читаються і не покидають телефон.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;

@@ -27,6 +27,8 @@ targets:
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_NSHealthShareUsageDescription: "LifeScore читає вагу й кроки, щоб самому заповнювати «Вагу» і відмічати «Кроки». Нічого не покидає телефон."
+        # Required by App Store for any HealthKit app, even read-only: LifeScore never writes to Health.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "LifeScore нічого не записує в «Здоров'я»: вага й кроки лише читаються і не покидають телефон."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
         CURRENT_PROJECT_VERSION: 4
