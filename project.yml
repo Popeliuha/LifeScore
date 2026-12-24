@@ -31,5 +31,5 @@ targets:
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: "LifeScore нічого не записує в «Здоров'я»: вага й кроки лише читаються і не покидають телефон."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
-        CURRENT_PROJECT_VERSION: 4
+        CURRENT_PROJECT_VERSION: 5
         MARKETING_VERSION: 1.0

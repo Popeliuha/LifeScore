@@ -12,9 +12,7 @@ struct HabitStreak: Identifiable {
 
     var id: ObjectIdentifier { ObjectIdentifier(habit) }
     var isOngoing: Bool { current >= Streaks.achievement }
-    /// The streak shown: the one going on now, otherwise the record.
-    var shown: Int { isOngoing ? current : best }
-    var tier: TrophyTier { TrophyTier(days: shown) }
+    var tier: TrophyTier { TrophyTier(days: current) }
 }
 
 /// Trophy for a streak: bronze from 10 days, silver from 25, gold from 50,
@@ -36,8 +34,9 @@ enum Streaks {
     /// Days a streak needs to become an achievement.
     static let achievement = 10
 
-    /// Habits whose best streak reached `achievement`: ongoing ones first,
-    /// then by length.
+    /// Habits whose streak going on now reached `achievement`, longest first.
+    /// A broken streak drops off the list; its length still shows as
+    /// "record" next to a later streak once that one reaches `achievement`.
     static func achievements(for habits: [Habit], today: Date = Date()) -> [HabitStreak] {
         let firstDay = habits
             .flatMap(\.completions)
@@ -54,11 +53,8 @@ enum Streaks {
 
         return habits
             .map { streak(of: $0, from: firstDay, activeDays: activeDays, today: today) }
-            .filter { $0.best >= achievement }
-            .sorted { a, b in
-                if a.isOngoing != b.isOngoing { return a.isOngoing }
-                return a.shown > b.shown
-            }
+            .filter(\.isOngoing)
+            .sorted { $0.current > $1.current }
     }
 
     static func streak(of habit: Habit, from firstDay: Date, activeDays: Set<Int>, today: Date = Date()) -> HabitStreak {

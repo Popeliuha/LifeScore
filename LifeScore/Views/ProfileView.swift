@@ -157,9 +157,6 @@ private struct AchievementRow: View {
 
     private var caption: String {
         let harmful = streak.habit.isHarmful
-        guard streak.isOngoing else {
-            return harmful ? tr("profile.achievements.harmfulRecord") : tr("profile.achievements.goodRecord")
-        }
         var text = harmful ? tr("profile.achievements.harmfulOngoing") : tr("profile.achievements.goodOngoing")
         if streak.best > streak.current {
             text += " · " + tr("profile.achievements.recordSuffix", Streaks.daysText(streak.best))
@@ -181,7 +178,7 @@ private struct AchievementRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(Streaks.daysText(streak.shown))
+            Text(Streaks.daysText(streak.current))
                 .font(.headline)
                 .fontDesign(.rounded)
                 .monospacedDigit()
