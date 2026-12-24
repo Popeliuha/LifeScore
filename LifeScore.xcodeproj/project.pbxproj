@@ -28,6 +28,7 @@
 		582914886089B0B842535BBC /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F0856285321B479BA781C9DB /* InfoPlist.strings */; };
 		5A80D5C036F8B8B0C568223B /* Metric.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C203316AF56995C5021B0D7 /* Metric.swift */; };
 		5ACDA936CF497D72C2829181 /* LanguagePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AA395D64DE45DFD5A79DC0 /* LanguagePickerView.swift */; };
+		6077894A7E6FE0DA6D246B9F /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26071FCA501F83E084C1129B /* FlowLayout.swift */; };
 		742BFCBD3391C074D9F66CC4 /* Schema.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7BFE07B949C0206CC2E7EA /* Schema.swift */; };
 		78F2279342752FA7C50BCD9D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4C9EF58B2EAF5C348FB8F6E9 /* Assets.xcassets */; };
 		B98AC32F48B611D8118479CF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE59D7C4CEE441C2924B5DE /* RootView.swift */; };
@@ -55,6 +56,7 @@
 		1B60003A45B99A677FDA12B5 /* LifeScoreApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifeScoreApp.swift; sourceTree = "<group>"; };
 		1D63C8B08815A86C0C40C95D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1E7AB6EA93A5F880BF85CA0B /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		26071FCA501F83E084C1129B /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		293465DCBC32A659B6349631 /* ScoreHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreHeaderView.swift; sourceTree = "<group>"; };
 		3F9A3B983D9F2DF9B9E00704 /* HabitDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitDot.swift; sourceTree = "<group>"; };
 		4165F9D0B5FEC9DE89B776A0 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
@@ -127,6 +129,7 @@
 			children = (
 				A470A600AA6F4705984A78C2 /* ActivityView.swift */,
 				9A923106FC30B91F820EA67C /* ChecklistView.swift */,
+				26071FCA501F83E084C1129B /* FlowLayout.swift */,
 				3F9A3B983D9F2DF9B9E00704 /* HabitDot.swift */,
 				EEA5D74A39B022309438173D /* HabitFormView.swift */,
 				A1EE1322AC29811C83323EDA /* HabitListView.swift */,
@@ -268,6 +271,7 @@
 				031AD9279109358C3E5604A6 /* ChecklistView.swift in Sources */,
 				518B9969E9255D6E147B4115 /* DateHelpers.swift in Sources */,
 				FD105388DF5F9A60AF359E62 /* DefaultContent.swift in Sources */,
+				6077894A7E6FE0DA6D246B9F /* FlowLayout.swift in Sources */,
 				4415FE79A8BC08AA568C94C3 /* Habit.swift in Sources */,
 				FA203B2AA9815CA1D2CD67BF /* HabitCompletion.swift in Sources */,
 				F53B4EC34C996F3E22B3A45A /* HabitDot.swift in Sources */,

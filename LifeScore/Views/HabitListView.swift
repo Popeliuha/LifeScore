@@ -60,6 +60,12 @@ struct HabitListView: View {
                 }
             }
             .environment(\.editMode, $editMode)
+            #if DEBUG
+            // -habitsEditing YES opens the list in edit mode, for screenshots.
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "habitsEditing") { editMode = .active }
+            }
+            #endif
             .navigationTitle(tr("habits.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -137,19 +143,37 @@ private struct HabitRow: View {
             Circle()
                 .fill(habit.isHarmful ? Color.lifeRed : Color.lifeGreen)
                 .frame(width: 10, height: 10)
-            Text(habit.displayName)
-            ForEach(habit.stats) { stat in
-                StatChip(stat: stat, isCompact: true)
+            // Name, chips and heart wrap onto the next line as whole pieces
+            // instead of squeezing the name into a hyphenated column.
+            // The heart travels with the last piece so it never sits alone.
+            FlowLayout(spacing: 8, lineSpacing: 6) {
+                let stats = habit.stats
+                if stats.isEmpty {
+                    HStack(spacing: 8) { Text(habit.displayName); heart }
+                } else {
+                    Text(habit.displayName)
+                    ForEach(stats.dropLast()) { stat in
+                        StatChip(stat: stat, isCompact: true)
+                    }
+                    HStack(spacing: 8) {
+                        StatChip(stat: stats[stats.count - 1], isCompact: true)
+                        heart
+                    }
+                }
             }
-            if habit.affectsHP {
-                Image(systemName: habit.isHarmful ? "heart.slash.fill" : "heart.fill")
-                    .font(.caption)
-                    .foregroundStyle(habit.isHarmful ? Color.lifeRed : Color.lifeGreen)
-            }
-            Spacer()
+            .padding(.vertical, 2)
+            Spacer(minLength: 8)
             Text(habit.score >= 0 ? "+\(habit.score)" : "\(habit.score)")
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
+        }
+    }
+
+    @ViewBuilder private var heart: some View {
+        if habit.affectsHP {
+            Image(systemName: habit.isHarmful ? "heart.slash.fill" : "heart.fill")
+                .font(.caption)
+                .foregroundStyle(habit.isHarmful ? Color.lifeRed : Color.lifeGreen)
         }
     }
 }
